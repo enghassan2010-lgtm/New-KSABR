@@ -35,9 +35,11 @@ function calculateMetrics(
   plannedProgress: number,
   forecastedFinish?: Date | null
 ) {
-  const totalDuration = daysBetween(startDate, originalFinish, true); // Include both start and end dates
+  // Use forecasted finish for duration calculation if available, otherwise use original finish
+  const finishDate = forecastedFinish || originalFinish;
+  const totalDuration = daysBetween(startDate, finishDate, true); // Include both start and end dates
   const timeElapsed = daysBetween(startDate, dataDate);
-  const timeRemaining = daysBetween(dataDate, originalFinish) + 1; // Add 1 because first day counts as working day
+  const timeRemaining = daysBetween(dataDate, finishDate) + 1; // Add 1 because first day counts as working day
   const timePercent = totalDuration > 0 ? (timeElapsed / totalDuration) * 100 : 0;
   
   // Calculate delay based on forecasted finish vs original finish
