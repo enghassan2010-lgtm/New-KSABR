@@ -38,10 +38,9 @@ function calculateMetrics(
   // Always use original finish for duration calculation (contract duration)
   const totalDuration = daysBetween(startDate, originalFinish, true); // Include both start and end dates
   
-  // Use forecasted finish for time remaining calculation if available
-  const finishDate = forecastedFinish || originalFinish;
+  // Always use original finish for time remaining calculation (contract time remaining)
   const timeElapsed = daysBetween(startDate, dataDate);
-  const timeRemaining = daysBetween(dataDate, finishDate) + 1; // Add 1 because first day counts as working day
+  const timeRemaining = daysBetween(dataDate, originalFinish) + 1; // Add 1 because first day counts as working day
   const timePercent = totalDuration > 0 ? (timeElapsed / totalDuration) * 100 : 0;
   
   // Calculate delay based on forecasted finish vs original finish
