@@ -91,7 +91,12 @@ export default function Home() {
   // Fetch daily metrics for selected date
   const { data: dailyMetrics, isLoading, refetch } = trpc.dashboard.getDailyByDate.useQuery(
     { date: selectedDate ? selectedDate.toISOString().split('T')[0] : '' },
-    { enabled: !!selectedDate }
+    { 
+      enabled: !!selectedDate,
+      refetchOnMount: true,
+      refetchOnWindowFocus: false,
+      staleTime: 0, // Always refetch when date changes
+    }
   );
   
   // Get static project info from old metrics table
