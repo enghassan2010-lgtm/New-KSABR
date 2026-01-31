@@ -111,17 +111,21 @@ export default function Home() {
   // Merge daily metrics with static metrics
   // Static metrics: contract info, dates, people
   // Daily metrics: all dynamic data (progress, KPIs, HSE, etc.)
-  const metrics = staticMetrics && dailyMetrics ? {
+  const metrics = {
+    // Static data from dashboard_metrics (or defaults)
     ...staticMetrics,
-    plannedProgress: dailyMetrics.plannedProgress,
-    actualProgress: dailyMetrics.actualProgress,
-    executedWorksValue: dailyMetrics.executedWorksValue,
-    pqi: dailyMetrics.pqi,
-    hsepi: dailyMetrics.hsepi,
-    safeManHours: dailyMetrics.safeManHours,
-    averageManpower: dailyMetrics.averageManpower,
-    forecastedFinish: dailyMetrics.forecastedFinish,
-  } : staticMetrics;
+    // Dynamic data from daily_metrics (overrides static if available)
+    ...(dailyMetrics && {
+      plannedProgress: dailyMetrics.plannedProgress,
+      actualProgress: dailyMetrics.actualProgress,
+      executedWorksValue: dailyMetrics.executedWorksValue,
+      pqi: dailyMetrics.pqi,
+      hsepi: dailyMetrics.hsepi,
+      safeManHours: dailyMetrics.safeManHours,
+      averageManpower: dailyMetrics.averageManpower,
+      forecastedFinish: dailyMetrics.forecastedFinish,
+    }),
+  };
 
   // Show loading bar when data is loading
   useEffect(() => {
