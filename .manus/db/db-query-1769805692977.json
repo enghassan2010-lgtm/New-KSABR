@@ -1,0 +1,60 @@
+{
+  "query": "SELECT id, data_date, forecasted_finish, planned_progress, actual_progress, executed_works_value, pqi, hsepi FROM daily_metrics ORDER BY data_date LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3CpumfsM8d4H3RG.root --database QPXBBKUebt3iLdYdmTruuz --execute SELECT id, data_date, forecasted_finish, planned_progress, actual_progress, executed_works_value, pqi, hsepi FROM daily_metrics ORDER BY data_date LIMIT 5;",
+  "rows": [
+    {
+      "id": "30001",
+      "data_date": "1969-12-31",
+      "forecasted_finish": "1969-12-31",
+      "planned_progress": "0.0005",
+      "actual_progress": "0.0006",
+      "executed_works_value": "undefined",
+      "pqi": "94.30",
+      "hsepi": "82.60"
+    },
+    {
+      "id": "30175",
+      "data_date": "2025-08-03",
+      "forecasted_finish": "2025-08-03",
+      "planned_progress": "0.0005",
+      "actual_progress": "0.0006",
+      "executed_works_value": "0",
+      "pqi": "94.30",
+      "hsepi": "82.60"
+    },
+    {
+      "id": "30176",
+      "data_date": "2025-08-04",
+      "forecasted_finish": "2025-08-04",
+      "planned_progress": "0.0010",
+      "actual_progress": "0.0013",
+      "executed_works_value": "0",
+      "pqi": "94.30",
+      "hsepi": "82.60"
+    },
+    {
+      "id": "30177",
+      "data_date": "2025-08-05",
+      "forecasted_finish": "2025-08-05",
+      "planned_progress": "0.0016",
+      "actual_progress": "0.0020",
+      "executed_works_value": "0",
+      "pqi": "94.30",
+      "hsepi": "82.60"
+    },
+    {
+      "id": "30178",
+      "data_date": "2025-08-06",
+      "forecasted_finish": "2025-08-06",
+      "planned_progress": "0.0022",
+      "actual_progress": "0.0028",
+      "executed_works_value": "0",
+      "pqi": "94.30",
+      "hsepi": "82.60"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tdata_date\tforecasted_finish\tplanned_progress\tactual_progress\texecuted_works_value\tpqi\thsepi\n30001\t1969-12-31\t1969-12-31\t0.0005\t0.0006\tundefined\t94.30\t82.60\n30175\t2025-08-03\t2025-08-03\t0.0005\t0.0006\t0\t94.30\t82.60\n30176\t2025-08-04\t2025-08-04\t0.0010\t0.0013\t0\t94.30\t82.60\n30177\t2025-08-05\t2025-08-05\t0.0016\t0.0020\t0\t94.30\t82.60\n30178\t2025-08-06\t2025-08-06\t0.0022\t0.0028\t0\t94.30\t82.60\n",
+  "stderr": "",
+  "execution_time_ms": 1517
+}

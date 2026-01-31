@@ -1,0 +1,32 @@
+{
+  "query": "SELECT * FROM dashboard_metrics ORDER BY updated_at DESC LIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3CpumfsM8d4H3RG.root --database QPXBBKUebt3iLdYdmTruuz --execute SELECT * FROM dashboard_metrics ORDER BY updated_at DESC LIMIT 1;",
+  "rows": [
+    {
+      "id": "30001",
+      "contract_no": "28256708140",
+      "start_date": "2025-08-02",
+      "original_finish": "2027-02-01",
+      "planned_progress": "23.53",
+      "actual_progress": "17.39",
+      "contractor": "SHADE CORPORATION Ltd",
+      "pmcm": "IDS - Group (3) - Team (1)",
+      "project_description": "NULL",
+      "project_control_lead": "NULL",
+      "report_time": "NULL",
+      "created_at": "2026-01-29 21:23:48",
+      "updated_at": "2026-01-29 21:23:48",
+      "forecasted_finish": "NULL",
+      "contract_value": "192504483",
+      "executed_works_value": "0",
+      "pqi": "NULL",
+      "hsepi": "NULL",
+      "safe_man_hours": "NULL",
+      "average_manpower": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcontract_no\tstart_date\toriginal_finish\tplanned_progress\tactual_progress\tcontractor\tpmcm\tproject_description\tproject_control_lead\treport_time\tcreated_at\tupdated_at\tforecasted_finish\tcontract_value\texecuted_works_value\tpqi\thsepi\tsafe_man_hours\taverage_manpower\n30001\t28256708140\t2025-08-02\t2027-02-01\t23.53\t17.39\tSHADE CORPORATION Ltd\tIDS - Group (3) - Team (1)\tNULL\tNULL\tNULL\t2026-01-29 21:23:48\t2026-01-29 21:23:48\tNULL\t192504483\t0\tNULL\tNULL\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1540
+}

@@ -1,0 +1,15 @@
+{
+  "query": "SELECT id, start_date, original_finish FROM dashboard_metrics LIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3CpumfsM8d4H3RG.root --database QPXBBKUebt3iLdYdmTruuz --execute SELECT id, start_date, original_finish FROM dashboard_metrics LIMIT 1;",
+  "rows": [
+    {
+      "id": "60006",
+      "start_date": "2025-08-01",
+      "original_finish": "2027-02-02"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstart_date\toriginal_finish\n60006\t2025-08-01\t2027-02-02\n",
+  "stderr": "",
+  "execution_time_ms": 1507
+}

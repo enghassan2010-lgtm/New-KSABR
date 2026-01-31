@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE dashboard_metrics SET forecasted_finish = '2027-04-17', executed_works_value = '24244027', pqi = 96.7, hsepi = 97.5, safe_man_hours = '268880', average_manpower = '179';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3CpumfsM8d4H3RG.root --database QPXBBKUebt3iLdYdmTruuz --execute UPDATE dashboard_metrics SET forecasted_finish = '2027-04-17', executed_works_value = '24244027', pqi = 96.7, hsepi = 97.5, safe_man_hours = '268880', average_manpower = '179';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1659
+}

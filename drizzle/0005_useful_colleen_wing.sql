@@ -1,0 +1,1 @@
+ALTER TABLE `dashboard_metrics` DROP COLUMN `revised_finish`;

@@ -1,0 +1,76 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1769710171247,
+      "tag": "0000_lying_tigra",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1769710291675,
+      "tag": "0001_fluffy_firestar",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1769711235929,
+      "tag": "0002_careful_nemesis",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1769712540395,
+      "tag": "0003_absurd_george_stacy",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1769713060452,
+      "tag": "0004_chilly_mother_askani",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1769713538613,
+      "tag": "0005_useful_colleen_wing",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1769721792959,
+      "tag": "0006_goofy_master_chief",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1769725367832,
+      "tag": "0007_cuddly_kree",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1769794886910,
+      "tag": "0008_motionless_starfox",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1769822120232,
+      "tag": "0009_omniscient_jubilee",
+      "breakpoints": true
+    }
+  ]
+}

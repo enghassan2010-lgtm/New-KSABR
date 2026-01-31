@@ -1,0 +1,15 @@
+{
+  "query": "SELECT COUNT(*) as count, MIN(data_date) as first_date, MAX(data_date) as last_date FROM daily_metrics;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3CpumfsM8d4H3RG.root --database QPXBBKUebt3iLdYdmTruuz --execute SELECT COUNT(*) as count, MIN(data_date) as first_date, MAX(data_date) as last_date FROM daily_metrics;",
+  "rows": [
+    {
+      "count": "551",
+      "first_date": "2025-08-01",
+      "last_date": "2027-02-02"
+    }
+  ],
+  "messages": [],
+  "stdout": "count\tfirst_date\tlast_date\n551\t2025-08-01\t2027-02-02\n",
+  "stderr": "",
+  "execution_time_ms": 1532
+}

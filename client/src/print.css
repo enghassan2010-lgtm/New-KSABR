@@ -1,0 +1,54 @@
+/* Print-specific styles for PDF export */
+@media print {
+  /* Set page to landscape A4 */
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  /* Hide navigation and non-essential elements */
+  nav,
+  aside,
+  .sidebar,
+  button:not(.print-keep),
+  [role="navigation"] {
+    display: none !important;
+  }
+
+  /* Ensure dashboard content fills the page */
+  body {
+    background: white !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Keep dashboard styling */
+  #dashboard-content {
+    background: #0f172a !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  /* Ensure colors are preserved */
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Avoid page breaks inside cards */
+  .card,
+  .bg-card,
+  [class*="card"] {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Scale content to fit */
+  #dashboard-content {
+    transform-origin: top left;
+    transform: scale(0.95);
+  }
+}

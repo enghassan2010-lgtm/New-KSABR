@@ -1,0 +1,62 @@
+{
+  "query": "SELECT id, executed_works_value FROM dashboard_metrics;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3CpumfsM8d4H3RG.root --database QPXBBKUebt3iLdYdmTruuz --execute SELECT id, executed_works_value FROM dashboard_metrics;",
+  "rows": [
+    {
+      "id": "1",
+      "executed_works_value": "24244027.00"
+    },
+    {
+      "id": "2",
+      "executed_works_value": "NULL"
+    },
+    {
+      "id": "3",
+      "executed_works_value": "NULL"
+    },
+    {
+      "id": "4",
+      "executed_works_value": "NULL"
+    },
+    {
+      "id": "5",
+      "executed_works_value": "NULL"
+    },
+    {
+      "id": "6",
+      "executed_works_value": "NULL"
+    },
+    {
+      "id": "7",
+      "executed_works_value": "NULL"
+    },
+    {
+      "id": "8",
+      "executed_works_value": "NULL"
+    },
+    {
+      "id": "9",
+      "executed_works_value": "NULL"
+    },
+    {
+      "id": "10",
+      "executed_works_value": "NULL"
+    },
+    {
+      "id": "30001",
+      "executed_works_value": "24244027"
+    },
+    {
+      "id": "30002",
+      "executed_works_value": "0"
+    },
+    {
+      "id": "30003",
+      "executed_works_value": "24244027"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\texecuted_works_value\n1\t24244027.00\n2\tNULL\n3\tNULL\n4\tNULL\n5\tNULL\n6\tNULL\n7\tNULL\n8\tNULL\n9\tNULL\n10\tNULL\n30001\t24244027\n30002\t0\n30003\t24244027\n",
+  "stderr": "",
+  "execution_time_ms": 1515
+}

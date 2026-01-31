@@ -1,0 +1,13 @@
+{
+  "query": "SELECT COUNT(*) as total_records FROM daily_metrics;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3CpumfsM8d4H3RG.root --database QPXBBKUebt3iLdYdmTruuz --execute SELECT COUNT(*) as total_records FROM daily_metrics;",
+  "rows": [
+    {
+      "total_records": "551"
+    }
+  ],
+  "messages": [],
+  "stdout": "total_records\n551\n",
+  "stderr": "",
+  "execution_time_ms": 1629
+}

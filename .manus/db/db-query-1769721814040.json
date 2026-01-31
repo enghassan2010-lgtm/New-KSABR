@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE dashboard_metrics MODIFY COLUMN contract_value VARCHAR(50) DEFAULT '192504483';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3CpumfsM8d4H3RG.root --database QPXBBKUebt3iLdYdmTruuz --execute ALTER TABLE dashboard_metrics MODIFY COLUMN contract_value VARCHAR(50) DEFAULT '192504483';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1844
+}

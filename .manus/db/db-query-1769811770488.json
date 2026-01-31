@@ -1,0 +1,16 @@
+{
+  "query": "SELECT id, DATE_FORMAT(start_date, '%Y-%m-%d') as start, DATE_FORMAT(original_finish, '%Y-%m-%d') as finish, updated_at FROM dashboard_metrics ORDER BY updated_at DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3CpumfsM8d4H3RG.root --database QPXBBKUebt3iLdYdmTruuz --execute SELECT id, DATE_FORMAT(start_date, '%Y-%m-%d') as start, DATE_FORMAT(original_finish, '%Y-%m-%d') as finish, updated_at FROM dashboard_metrics ORDER BY updated_at DESC;",
+  "rows": [
+    {
+      "id": "60006",
+      "start": "2025-08-01",
+      "finish": "2027-02-02",
+      "updated_at": "2026-01-30 13:17:27"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstart\tfinish\tupdated_at\n60006\t2025-08-01\t2027-02-02\t2026-01-30 13:17:27\n",
+  "stderr": "",
+  "execution_time_ms": 1584
+}

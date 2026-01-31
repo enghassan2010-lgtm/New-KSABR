@@ -1,0 +1,16 @@
+{
+  "query": "SELECT data_date, executed_works_value, pqi, hsepi FROM daily_metrics WHERE data_date = '2026-01-23' LIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3CpumfsM8d4H3RG.root --database QPXBBKUebt3iLdYdmTruuz --execute SELECT data_date, executed_works_value, pqi, hsepi FROM daily_metrics WHERE data_date = '2026-01-23' LIMIT 1;",
+  "rows": [
+    {
+      "data_date": "2026-01-23",
+      "executed_works_value": "0",
+      "pqi": "96.70",
+      "hsepi": "97.50"
+    }
+  ],
+  "messages": [],
+  "stdout": "data_date\texecuted_works_value\tpqi\thsepi\n2026-01-23\t0\t96.70\t97.50\n",
+  "stderr": "",
+  "execution_time_ms": 1567
+}

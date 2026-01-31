@@ -1,0 +1,1 @@
+ALTER TABLE `dashboard_metrics` MODIFY COLUMN `executed_works_value` varchar(50) DEFAULT '0';

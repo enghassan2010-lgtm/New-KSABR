@@ -1,0 +1,1 @@
+ALTER TABLE `dashboard_metrics` ADD `forecasted_finish` date;

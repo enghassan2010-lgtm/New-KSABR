@@ -1,0 +1,18 @@
+{
+  "query": "SELECT id, pqi, hsepi, executed_works_value, safe_man_hours, average_manpower FROM dashboard_metrics WHERE id = 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3CpumfsM8d4H3RG.root --database QPXBBKUebt3iLdYdmTruuz --execute SELECT id, pqi, hsepi, executed_works_value, safe_man_hours, average_manpower FROM dashboard_metrics WHERE id = 1;",
+  "rows": [
+    {
+      "id": "1",
+      "pqi": "96.70",
+      "hsepi": "97.50",
+      "executed_works_value": "24244027",
+      "safe_man_hours": "268880",
+      "average_manpower": "179"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tpqi\thsepi\texecuted_works_value\tsafe_man_hours\taverage_manpower\n1\t96.70\t97.50\t24244027\t268880\t179\n",
+  "stderr": "",
+  "execution_time_ms": 1541
+}

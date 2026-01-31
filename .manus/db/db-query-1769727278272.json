@@ -1,0 +1,60 @@
+{
+  "query": "SELECT id, pqi, hsepi, forecasted_finish, executed_works_value, safe_man_hours, average_manpower, updated_at FROM dashboard_metrics ORDER BY updated_at DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3CpumfsM8d4H3RG.root --database QPXBBKUebt3iLdYdmTruuz --execute SELECT id, pqi, hsepi, forecasted_finish, executed_works_value, safe_man_hours, average_manpower, updated_at FROM dashboard_metrics ORDER BY updated_at DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "60007",
+      "pqi": "NULL",
+      "hsepi": "NULL",
+      "forecasted_finish": "NULL",
+      "executed_works_value": "24244027",
+      "safe_man_hours": "NULL",
+      "average_manpower": "NULL",
+      "updated_at": "2026-01-29 22:46:26"
+    },
+    {
+      "id": "60006",
+      "pqi": "96.70",
+      "hsepi": "97.50",
+      "forecasted_finish": "NULL",
+      "executed_works_value": "24244027",
+      "safe_man_hours": "268880",
+      "average_manpower": "179",
+      "updated_at": "2026-01-29 22:44:13"
+    },
+    {
+      "id": "60005",
+      "pqi": "NULL",
+      "hsepi": "NULL",
+      "forecasted_finish": "NULL",
+      "executed_works_value": "24244027",
+      "safe_man_hours": "NULL",
+      "average_manpower": "NULL",
+      "updated_at": "2026-01-29 22:25:44"
+    },
+    {
+      "id": "60002",
+      "pqi": "NULL",
+      "hsepi": "NULL",
+      "forecasted_finish": "2027-04-17",
+      "executed_works_value": "24244027",
+      "safe_man_hours": "NULL",
+      "average_manpower": "NULL",
+      "updated_at": "2026-01-29 22:23:42"
+    },
+    {
+      "id": "60001",
+      "pqi": "NULL",
+      "hsepi": "NULL",
+      "forecasted_finish": "2027-04-17",
+      "executed_works_value": "24244027",
+      "safe_man_hours": "NULL",
+      "average_manpower": "NULL",
+      "updated_at": "2026-01-29 22:23:42"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tpqi\thsepi\tforecasted_finish\texecuted_works_value\tsafe_man_hours\taverage_manpower\tupdated_at\n60007\tNULL\tNULL\tNULL\t24244027\tNULL\tNULL\t2026-01-29 22:46:26\n60006\t96.70\t97.50\tNULL\t24244027\t268880\t179\t2026-01-29 22:44:13\n60005\tNULL\tNULL\tNULL\t24244027\tNULL\tNULL\t2026-01-29 22:25:44\n60002\tNULL\tNULL\t2027-04-17\t24244027\tNULL\tNULL\t2026-01-29 22:23:42\n60001\tNULL\tNULL\t2027-04-17\t24244027\tNULL\tNULL\t2026-01-29 22:23:42\n",
+  "stderr": "",
+  "execution_time_ms": 1623
+}
