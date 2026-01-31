@@ -523,6 +523,16 @@ export const appRouter = router({
       )
       .mutation(async ({ input }) => {
         const result = await db.createRegistrationRequest(input);
+        
+        // Send Telegram notification to admin
+        try {
+          const { notifyNewRegistrationRequest } = await import('./telegram');
+          await notifyNewRegistrationRequest(input);
+        } catch (error) {
+          console.error('Failed to send Telegram notification:', error);
+          // Don't fail the request if notification fails
+        }
+        
         return { success: true, id: Number(result[0].insertId) };
       }),
 
