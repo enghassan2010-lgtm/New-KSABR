@@ -432,16 +432,19 @@ export default function Home() {
     );
   }
 
-  // Calculate metrics based on current data date
-  const startDate = metrics.startDate instanceof Date ? metrics.startDate : new Date(metrics.startDate + 'T00:00:00');
-  const originalFinish = metrics.originalFinish instanceof Date ? metrics.originalFinish : new Date(metrics.originalFinish + 'T00:00:00');
   // Helper function to safely parse dates
   const safeParseDate = (value: any): Date | null => {
     if (!value) return null;
     if (value instanceof Date) return value;
-    const parsed = new Date(value);
+    // Add 'T00:00:00' for date-only strings to avoid timezone issues
+    const dateStr = typeof value === 'string' && !value.includes('T') ? value + 'T00:00:00' : value;
+    const parsed = new Date(dateStr);
     return isNaN(parsed.getTime()) ? null : parsed;
   };
+  
+  // Calculate metrics based on current data date
+  const startDate = safeParseDate(metrics.startDate) || new Date();
+  const originalFinish = safeParseDate(metrics.originalFinish) || new Date();
   
   const forecastedFinish = safeParseDate(metrics.forecastedFinish);
   const finishDate = forecastedFinish || originalFinish;
