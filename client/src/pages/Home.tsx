@@ -35,9 +35,11 @@ function calculateMetrics(
   plannedProgress: number,
   forecastedFinish?: Date | null
 ) {
-  // Use forecasted finish for duration calculation if available, otherwise use original finish
+  // Always use original finish for duration calculation (contract duration)
+  const totalDuration = daysBetween(startDate, originalFinish, true); // Include both start and end dates
+  
+  // Use forecasted finish for time remaining calculation if available
   const finishDate = forecastedFinish || originalFinish;
-  const totalDuration = daysBetween(startDate, finishDate, true); // Include both start and end dates
   const timeElapsed = daysBetween(startDate, dataDate);
   const timeRemaining = daysBetween(dataDate, finishDate) + 1; // Add 1 because first day counts as working day
   const timePercent = totalDuration > 0 ? (timeElapsed / totalDuration) * 100 : 0;
@@ -879,23 +881,25 @@ export default function Home() {
           <Card className={`bg-gradient-to-br backdrop-blur-sm gap-0 py-0 ${
             calculated.delayDays < 0 
               ? 'from-red-950/50 to-red-900/30 border-red-800/50' 
+              : calculated.delayDays === 0
+              ? 'from-yellow-950/50 to-yellow-900/30 border-yellow-800/50'
               : 'from-green-950/50 to-green-900/30 border-green-800/50'
           }`}>
             <CardHeader className="pb-1 pt-0 px-3">
               <div className="flex items-center gap-2">
                 <div className={`h-2 w-2 rounded-full ${
-                  calculated.delayDays < 0 ? 'bg-red-500' : 'bg-green-500'
+                  calculated.delayDays < 0 ? 'bg-red-500' : calculated.delayDays === 0 ? 'bg-yellow-500' : 'bg-green-500'
                 }`}></div>
-                <CardTitle className="text-base">{calculated.delayDays < 0 ? 'Delay' : 'Ahead'}</CardTitle>
+                <CardTitle className="text-base">{calculated.delayDays < 0 ? 'Delay' : calculated.delayDays === 0 ? 'On Schedule' : 'Ahead'}</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="px-3 pb-2">
               <div className="flex items-baseline gap-3 mb-1">
                 <div className={`text-xl font-bold ${
-                  calculated.delayDays < 0 ? 'text-red-400' : 'text-green-400'
+                  calculated.delayDays < 0 ? 'text-red-400' : calculated.delayDays === 0 ? 'text-yellow-400' : 'text-green-400'
                 }`}>{calculated.delayDays}</div>
                 <div className={`text-lg font-semibold ${
-                  calculated.delayDays < 0 ? 'text-red-400/70' : 'text-green-400/70'
+                  calculated.delayDays < 0 ? 'text-red-400/70' : calculated.delayDays === 0 ? 'text-yellow-400/70' : 'text-green-400/70'
                 }`}>/ {(calculated.delayDays / 30).toFixed(2)}</div>
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
@@ -905,14 +909,14 @@ export default function Home() {
               </div>
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">{calculated.delayDays < 0 ? 'Delay %:' : 'Ahead %:'}</span>
+                  <span className="text-muted-foreground">{calculated.delayDays < 0 ? 'Delay %:' : calculated.delayDays === 0 ? 'Schedule:' : 'Ahead %:'}</span>
                   <span className={`font-semibold text-sm ${
-                    calculated.delayDays < 0 ? 'text-red-400' : 'text-green-400'
-                  }`}>{calculated.delayPercent.toFixed(2)}%</span>
+                    calculated.delayDays < 0 ? 'text-red-400' : calculated.delayDays === 0 ? 'text-yellow-400' : 'text-green-400'
+                  }`}>{calculated.delayDays === 0 ? 'On Track' : `${calculated.delayPercent.toFixed(2)}%`}</span>
                 </div>
                 {forecastedFinish && (
                   <div className={`flex justify-between items-center pt-2 border-t ${
-                    calculated.delayDays < 0 ? 'border-red-800/30' : 'border-green-800/30'
+                    calculated.delayDays < 0 ? 'border-red-800/30' : calculated.delayDays === 0 ? 'border-yellow-800/30' : 'border-green-800/30'
                   }`}>
                     <span className="text-muted-foreground">Forecasted Finish:</span>
                     <span className="text-amber-400 font-medium">{format(forecastedFinish, "dd-MMM-yyyy")}</span>
