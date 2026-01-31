@@ -206,7 +206,7 @@ export default function Home() {
         contractNo: metrics.contractNo,
         startDate: metrics.startDate instanceof Date ? metrics.startDate.toISOString().split("T")[0] : "",
         originalFinish: metrics.originalFinish instanceof Date ? metrics.originalFinish.toISOString().split("T")[0] : "",
-        forecastedFinish: metrics.forecastedFinish instanceof Date ? metrics.forecastedFinish.toISOString().split("T")[0] : "",
+        forecastedFinish: metrics.forecastedFinish instanceof Date ? metrics.forecastedFinish.toISOString().split("T")[0] : (metrics.forecastedFinish && !isNaN(new Date(metrics.forecastedFinish).getTime()) ? new Date(metrics.forecastedFinish).toISOString().split("T")[0] : ""),
         plannedProgress: String(metrics.plannedProgress),
         actualProgress: String(metrics.actualProgress),
         contractor: metrics.contractor,
@@ -429,12 +429,16 @@ export default function Home() {
   // Calculate metrics based on current data date
   const startDate = metrics.startDate instanceof Date ? metrics.startDate : new Date(metrics.startDate + 'T00:00:00');
   const originalFinish = metrics.originalFinish instanceof Date ? metrics.originalFinish : new Date(metrics.originalFinish + 'T00:00:00');
-  const finishDate = metrics.forecastedFinish 
-    ? (metrics.forecastedFinish instanceof Date ? metrics.forecastedFinish : new Date(metrics.forecastedFinish))
-    : originalFinish;
-  const forecastedFinish = metrics.forecastedFinish 
-    ? (metrics.forecastedFinish instanceof Date ? metrics.forecastedFinish : new Date(metrics.forecastedFinish))
-    : null;
+  // Helper function to safely parse dates
+  const safeParseDate = (value: any): Date | null => {
+    if (!value) return null;
+    if (value instanceof Date) return value;
+    const parsed = new Date(value);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  };
+  
+  const forecastedFinish = safeParseDate(metrics.forecastedFinish);
+  const finishDate = forecastedFinish || originalFinish;
   
   const calculated = calculateMetrics(
     startDate,
