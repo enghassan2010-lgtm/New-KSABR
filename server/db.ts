@@ -160,13 +160,14 @@ export async function getLatestDailyMetrics() {
 export async function getDailyMetricsByDate(date: string) {
   const db = await getDb();
   if (!db) return null;
-  // Convert input date string to Date object for comparison
+  // Convert input date string to Date object and format for PostgreSQL
   const targetDate = new Date(date);
   targetDate.setUTCHours(0, 0, 0, 0);
+  const dateStr = targetDate.toISOString().split('T')[0]; // YYYY-MM-DD format
   
-  // Use eq operator to match exact date
+  // Use SQL comparison with date string
   const result = await db.select().from(dailyMetrics)
-    .where(eq(dailyMetrics.dataDate, targetDate))
+    .where(sql`DATE(${dailyMetrics.dataDate}) = ${dateStr}`)
     .limit(1);
   return result.length > 0 ? result[0] : null;
 }
