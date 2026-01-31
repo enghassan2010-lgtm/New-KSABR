@@ -1092,7 +1092,7 @@ export default function Home() {
                     </div>
                     <div>
                       <div className="text-xl font-bold text-white mb-1">
-                        {Number(metrics.safeManHours || 268880).toLocaleString()}
+                        {Number(metrics.safeManHours || 0).toLocaleString()}
                       </div>
                       <div className="text-xs text-muted-foreground">SAFE MAN HOURS</div>
                     </div>
@@ -1108,7 +1108,7 @@ export default function Home() {
                     </div>
                     <div>
                       <div className="text-xl font-bold text-white mb-1">
-                        {Number(metrics.averageManpower || 179).toLocaleString()}
+                        {Number(metrics.averageManpower || 0).toLocaleString()}
                       </div>
                       <div className="text-xs text-muted-foreground">AVERAGE MANPOWER</div>
                     </div>
