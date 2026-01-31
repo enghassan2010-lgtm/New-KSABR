@@ -97,6 +97,13 @@ export default function Home() {
   // Get static project info from old metrics table
   const { data: staticMetrics } = trpc.dashboard.getLatest.useQuery();
   
+  // Debug logging
+  useEffect(() => {
+    console.log('[Dashboard] Selected Date:', selectedDate?.toISOString().split('T')[0]);
+    console.log('[Dashboard] Daily Metrics:', dailyMetrics);
+    console.log('[Dashboard] Static Metrics:', staticMetrics);
+  }, [selectedDate, dailyMetrics, staticMetrics]);
+  
   // Merge daily metrics with static metrics for backward compatibility
   const metrics = staticMetrics && dailyMetrics ? {
     ...staticMetrics,
