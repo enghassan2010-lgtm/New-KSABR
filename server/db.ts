@@ -160,14 +160,13 @@ export async function getLatestDailyMetrics() {
 export async function getDailyMetricsByDate(date: string) {
   const db = await getDb();
   if (!db) return null;
-  // Convert input date to start and end of day for comparison
+  // Convert input date string to Date object for comparison
   const targetDate = new Date(date);
   targetDate.setUTCHours(0, 0, 0, 0);
-  const nextDay = new Date(targetDate);
-  nextDay.setUTCDate(nextDay.getUTCDate() + 1);
   
+  // Use eq operator to match exact date
   const result = await db.select().from(dailyMetrics)
-    .where(sql`${dailyMetrics.dataDate} >= ${targetDate} AND ${dailyMetrics.dataDate} < ${nextDay}`)
+    .where(eq(dailyMetrics.dataDate, targetDate))
     .limit(1);
   return result.length > 0 ? result[0] : null;
 }
