@@ -25,31 +25,20 @@ export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
 /**
- * Dashboard metrics - stores the executive dashboard KPIs
+ * Dashboard metrics - stores STATIC project information only
+ * Dynamic/daily data comes from daily_metrics table
  */
 export const dashboardMetrics = pgTable("dashboard_metrics", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  // User inputs only - calculations done in frontend/backend
+  // Static project information
   contractNo: varchar("contract_no", { length: 100 }).notNull(),
   startDate: date("start_date").notNull(),
   originalFinish: date("original_finish").notNull(),
-  forecastedFinish: date("forecasted_finish"),
-  plannedProgress: decimal("planned_progress", { precision: 5, scale: 2 }).notNull(), // percentage
-  actualProgress: decimal("actual_progress", { precision: 5, scale: 2 }).notNull(), // percentage
+  contractValue: varchar("contract_value", { length: 50 }).default("192504483"),
   contractor: text("contractor").notNull(),
   pmcm: text("pmcm").notNull(),
-  projectDescription: text("project_description"),
+  pm: varchar("pm", { length: 255 }), // Project Manager
   projectControlLead: varchar("project_control_lead", { length: 255 }),
-  reportTime: varchar("report_time", { length: 50 }),
-  // Financial fields
-  contractValue: varchar("contract_value", { length: 50 }).default("192504483"),
-  executedWorksValue: varchar("executed_works_value", { length: 50 }).default("24244027"),
-  // Performance indicators (manual input)
-  pqi: decimal("pqi", { precision: 5, scale: 2 }), // Project Quality Index
-  hsepi: decimal("hsepi", { precision: 5, scale: 2 }), // HSE Performance Index
-  // HSE metrics
-  safeManHours: varchar("safe_man_hours", { length: 50 }),
-  averageManpower: varchar("average_manpower", { length: 50 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

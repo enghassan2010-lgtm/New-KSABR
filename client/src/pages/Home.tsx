@@ -108,7 +108,9 @@ export default function Home() {
     console.log('[Dashboard] Static Metrics:', staticMetrics);
   }, [selectedDate, dailyMetrics, staticMetrics]);
   
-  // Merge daily metrics with static metrics for backward compatibility
+  // Merge daily metrics with static metrics
+  // Static metrics: contract info, dates, people
+  // Daily metrics: all dynamic data (progress, KPIs, HSE, etc.)
   const metrics = staticMetrics && dailyMetrics ? {
     ...staticMetrics,
     plannedProgress: dailyMetrics.plannedProgress,
@@ -118,7 +120,7 @@ export default function Home() {
     hsepi: dailyMetrics.hsepi,
     safeManHours: dailyMetrics.safeManHours,
     averageManpower: dailyMetrics.averageManpower,
-    forecastedFinish: dailyMetrics.forecastedFinish || staticMetrics.forecastedFinish,
+    forecastedFinish: dailyMetrics.forecastedFinish,
   } : staticMetrics;
 
   // Show loading bar when data is loading
@@ -1216,7 +1218,7 @@ export default function Home() {
             <div className="flex items-center gap-2">
               <span className="text-green-500">👔</span>
               <span className="font-medium">PM:</span>
-              <span>Mr. Claudiu Birta</span>
+              <span>{metrics.pm || 'Mr. Claudiu Birta'}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-blue-500">👤</span>
