@@ -80,7 +80,20 @@ export default function Home() {
   // State for selected data date (defaults to latest available date)
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   
-  // Update selected date when latest date is loaded
+  // Read date from URL parameter on mount
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const dateParam = params.get('date');
+    if (dateParam) {
+      const parsedDate = new Date(dateParam + 'T00:00:00');
+      if (!isNaN(parsedDate.getTime())) {
+        setSelectedDate(parsedDate);
+        return;
+      }
+    }
+  }, []);
+  
+  // Update selected date when latest date is loaded (only if no date in URL)
   useEffect(() => {
     if (latestDataDate && !selectedDate) {
       setSelectedDate(new Date(latestDataDate));
