@@ -182,8 +182,15 @@ export const appRouter = router({
       )
       .mutation(async ({ input }) => {
         const data = {
-          ...input,
+          dataDate: input.dataDate,
           forecastedFinish: input.forecastedFinish || undefined,
+          plannedProgress: parseFloat(input.plannedProgress),
+          actualProgress: parseFloat(input.actualProgress),
+          executedWorksValue: input.executedWorksValue || undefined,
+          pqi: input.pqi ? parseFloat(input.pqi) : undefined,
+          hsepi: input.hsepi ? parseFloat(input.hsepi) : undefined,
+          safeManHours: input.safeManHours || undefined,
+          averageManpower: input.averageManpower || undefined,
         };
         const result = await db.upsertDailyMetrics(data as any);
         return { success: true, ...result };
