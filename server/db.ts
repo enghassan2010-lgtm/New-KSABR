@@ -180,12 +180,11 @@ export async function upsertDailyMetrics(data: InsertDailyMetrics) {
   const existing = await getDailyMetricsByDate(typeof data.dataDate === 'string' ? data.dataDate : data.dataDate.toISOString().split('T')[0]);
   
   if (existing) {
-    // Update existing record
+    // Update existing record - use the existing record's ID
     const dateValue = typeof data.dataDate === 'string' ? new Date(data.dataDate) : data.dataDate;
-    const dateStr = typeof data.dataDate === 'string' ? data.dataDate : data.dataDate.toISOString().split('T')[0];
     await db.update(dailyMetrics)
       .set({ ...data, dataDate: dateValue })
-      .where(sql`DATE(${dailyMetrics.dataDate}) = ${dateStr}`);
+      .where(eq(dailyMetrics.id, existing.id));
     return { id: existing.id, isNew: false };
   } else {
     // Insert new record
