@@ -270,15 +270,16 @@ export default function Home() {
   
   // Update form data when dailyMetrics changes (after date selection)
   useEffect(() => {
-    if (dailyMetrics && metrics) {
+    if (metrics) {
+      // If dailyMetrics exists, use it; otherwise use latest data (for new dates)
       setFormData({
         dataDate: selectedDate ? selectedDate.toISOString().split("T")[0] : "",
         contractNo: metrics.contractNo,
         startDate: metrics.startDate instanceof Date ? metrics.startDate.toISOString().split("T")[0] : "",
         originalFinish: metrics.originalFinish instanceof Date ? metrics.originalFinish.toISOString().split("T")[0] : "",
         forecastedFinish: metrics.forecastedFinish instanceof Date ? metrics.forecastedFinish.toISOString().split("T")[0] : (metrics.forecastedFinish && !isNaN(new Date(metrics.forecastedFinish).getTime()) ? new Date(metrics.forecastedFinish).toISOString().split("T")[0] : ""),
-        plannedProgress: String(metrics.plannedProgress),
-        actualProgress: String(metrics.actualProgress),
+        plannedProgress: String(metrics.plannedProgress || ""),
+        actualProgress: String(metrics.actualProgress || ""),
         contractor: metrics.contractor,
         pmcm: metrics.pmcm,
         projectDescription: metrics.projectDescription || "",
@@ -291,7 +292,7 @@ export default function Home() {
         averageManpower: String(metrics.averageManpower || ""),
       });
     }
-  }, [dailyMetrics]);
+  }, [dailyMetrics, selectedDate, metrics]);
 
   // Export dashboard to PDF using browser print
   const exportToPDF = () => {
