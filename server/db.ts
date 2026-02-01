@@ -188,8 +188,8 @@ export async function upsertDailyMetrics(data: InsertDailyMetrics) {
     return { id: existing.id, isNew: false };
   } else {
     // Insert new record
-    const result = await db.insert(dailyMetrics).values(data);
-    return { id: Number(result[0].insertId), isNew: true };
+    const result = await db.insert(dailyMetrics).values(data).returning({ id: dailyMetrics.id });
+    return { id: result[0].id, isNew: true };
   }
 }
 
