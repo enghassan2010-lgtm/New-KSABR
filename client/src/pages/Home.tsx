@@ -94,11 +94,21 @@ export default function Home() {
     
     // Check if we should open the update dialog
     const openUpdate = params.get('openUpdate');
-    if (openUpdate === 'true' && user?.role === 'admin' && metrics) {
-      // Open dialog when metrics are loaded
-      openUpdateDialog();
+    if (openUpdate === 'true' && user?.role === 'admin') {
+      // Wait for metrics to load before opening dialog
+      const timer = setInterval(() => {
+        if (metrics) {
+          openUpdateDialog();
+          clearInterval(timer);
+          // Clear URL parameter after opening
+          window.history.replaceState({}, '', '/');
+        }
+      }, 100);
+      
+      // Cleanup after 5 seconds
+      setTimeout(() => clearInterval(timer), 5000);
     }
-  }, [user, metrics]);
+  }, [user]);
   
   // Update selected date when latest date is loaded (only if no date in URL)
   useEffect(() => {
