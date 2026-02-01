@@ -23,6 +23,7 @@ import RequestAccess from "./pages/RequestAccess";
 import RegistrationRequests from "./pages/RegistrationRequests";
 import UserManagement from "./pages/UserManagement";
 import ChangePassword from "./pages/ChangePassword";
+import UpdateDashboard from "./pages/UpdateDashboard";
 
 function Router() {
   return (
@@ -51,6 +52,13 @@ function Router() {
       <Route path={"/change-password"}>
         <DashboardLayout>
           <ChangePassword />
+        </DashboardLayout>
+      </Route>
+
+      {/* Update Dashboard Route */}
+      <Route path={"/update-dashboard"}>
+        <DashboardLayout>
+          <UpdateDashboard />
         </DashboardLayout>
       </Route>
 

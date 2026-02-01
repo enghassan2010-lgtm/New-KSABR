@@ -55,6 +55,7 @@ const menuItems = [
   { icon: SettingsIcon, label: "Clashes/Interface Tracker", path: "/trackers/clashes", section: "Project Trackers" },
   { icon: SettingsIcon, label: "Engineering Tracker", path: "/trackers/engineering", section: "Project Trackers" },
   { icon: SettingsIcon, label: "Procurement Tracker", path: "/trackers/procurement", section: "Project Trackers" },
+  { icon: SettingsIcon, label: "Update Dashboard", path: "/update-dashboard", section: "Settings", adminOnly: true },
   { icon: Users, label: "Registration Requests", path: "/registration-requests", section: "Settings", adminOnly: true },
   { icon: Users, label: "User Management", path: "/users", section: "Settings", adminOnly: true },
   { icon: Lock, label: "Change Password", path: "/change-password", section: "Settings" },

@@ -91,7 +91,16 @@ export default function Home() {
         return;
       }
     }
-  }, []);
+    
+    // Check if we should open the update dialog
+    const openUpdate = params.get('openUpdate');
+    if (openUpdate === 'true' && user?.role === 'admin') {
+      // Wait for metrics to load before opening dialog
+      setTimeout(() => {
+        openUpdateDialog();
+      }, 500);
+    }
+  }, [user]);
   
   // Update selected date when latest date is loaded (only if no date in URL)
   useEffect(() => {
@@ -643,15 +652,9 @@ export default function Home() {
               </div>
               </div>
 
-              {/* Column 3: Update Button */}
+              {/* Update Dialog (opened via sidebar or programmatically) */}
               {user?.role === "admin" && (
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button onClick={openUpdateDialog} className="bg-primary hover:bg-primary/90">
-                    <Settings className="h-4 w-4 mr-2" />
-                    Update
-                  </Button>
-                </DialogTrigger>
                 <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle>Update Dashboard Metrics</DialogTitle>
