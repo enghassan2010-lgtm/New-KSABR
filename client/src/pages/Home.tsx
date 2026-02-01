@@ -1,14 +1,15 @@
 import { useAuth } from "@/_core/hooks/useAuth";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+// Dialog removed - using separate UpdateDashboard page
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarIcon } from "@/components/ui/calendar";
 import { trpc } from "@/lib/trpc";
 import { Calendar, FileText, Settings, CalendarIcon as CalendarIconLucide } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import NProgress from "@/lib/nprogress-config";
 import "../nprogress-custom.css";
@@ -73,6 +74,7 @@ function calculateMetrics(
 
 export default function Home() {
   const { user } = useAuth();
+  const [, setLocation] = useLocation();
   
   // Get latest data date from database
   const { data: latestDataDate } = trpc.dashboard.getLatestDataDate.useQuery();
@@ -92,22 +94,7 @@ export default function Home() {
       }
     }
     
-    // Check if we should open the update dialog
-    const openUpdate = params.get('openUpdate');
-    if (openUpdate === 'true' && user?.role === 'admin') {
-      // Wait for metrics to load before opening dialog
-      const timer = setInterval(() => {
-        if (metrics) {
-          openUpdateDialog();
-          clearInterval(timer);
-          // Clear URL parameter after opening
-          window.history.replaceState({}, '', '/');
-        }
-      }, 100);
-      
-      // Cleanup after 5 seconds
-      setTimeout(() => clearInterval(timer), 5000);
-    }
+    // openUpdate URL parameter handling removed - using separate UpdateDashboard page
   }, [user]);
   
   // Update selected date when latest date is loaded (only if no date in URL)
@@ -165,134 +152,13 @@ export default function Home() {
       NProgress.done();
     }
   }, [isLoading]);
-  const updateMetrics = trpc.dashboard.update.useMutation();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  const [formData, setFormData] = useState({
-    dataDate: "",
-    contractNo: "",
-    startDate: "",
-    originalFinish: "",
-    forecastedFinish: "",
-    plannedProgress: "",
-    actualProgress: "",
-    contractor: "",
-    pmcm: "",
-    projectDescription: "",
-    projectControlLead: "",
-    reportTime: "",
-    executedWorksValue: "",
-    pqi: "",
-    hsepi: "",
-    safeManHours: "",
-    averageManpower: "",
-  });
-
-  const updateDailyMetrics = trpc.dashboard.updateDaily.useMutation();
+  // Dialog state and form data removed - using separate UpdateDashboard page
   
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    NProgress.start();
-    try {
-      // Save daily metrics
-      await updateDailyMetrics.mutateAsync({
-        dataDate: formData.dataDate,
-        forecastedFinish: formData.forecastedFinish || undefined,
-        plannedProgress: formData.plannedProgress,
-        actualProgress: formData.actualProgress,
-        executedWorksValue: formData.executedWorksValue,
-        pqi: formData.pqi,
-        hsepi: formData.hsepi,
-        safeManHours: formData.safeManHours,
-        averageManpower: formData.averageManpower,
-      });
-      
-      // Update static metrics if needed
-      if (staticMetrics) {
-        await updateMetrics.mutateAsync({
-          id: staticMetrics.id,
-          contractNo: formData.contractNo,
-          startDate: formData.startDate,
-          originalFinish: formData.originalFinish,
-          forecastedFinish: formData.forecastedFinish || undefined,
-          plannedProgress: formData.plannedProgress,
-          actualProgress: formData.actualProgress,
-          contractor: formData.contractor,
-          pmcm: formData.pmcm,
-          projectDescription: formData.projectDescription,
-          projectControlLead: formData.projectControlLead,
-          reportTime: formData.reportTime,
-        });
-      }
-      
-      toast.success("تم الحفظ بنجاح");
-      setIsDialogOpen(false);
-      refetch();
-    } catch (error) {
-      console.error('Update error:', error);
-      toast.error("فشل في حفظ البيانات");
-    } finally {
-      NProgress.done();
-    }
-  };
+  // handleSubmit and openUpdateDialog removed - using separate UpdateDashboard page
+  
+  // handleDateChange and formData useEffect removed - using separate UpdateDashboard page
 
-  const openUpdateDialog = () => {
-    if (metrics) {
-      setFormData({
-        dataDate: selectedDate ? selectedDate.toISOString().split("T")[0] : "",
-        contractNo: metrics.contractNo,
-        startDate: metrics.startDate instanceof Date ? metrics.startDate.toISOString().split("T")[0] : "",
-        originalFinish: metrics.originalFinish instanceof Date ? metrics.originalFinish.toISOString().split("T")[0] : "",
-        forecastedFinish: metrics.forecastedFinish instanceof Date ? metrics.forecastedFinish.toISOString().split("T")[0] : (metrics.forecastedFinish && !isNaN(new Date(metrics.forecastedFinish).getTime()) ? new Date(metrics.forecastedFinish).toISOString().split("T")[0] : ""),
-        plannedProgress: String(metrics.plannedProgress),
-        actualProgress: String(metrics.actualProgress),
-        contractor: metrics.contractor,
-        pmcm: metrics.pmcm,
-        projectDescription: metrics.projectDescription || "",
-        projectControlLead: metrics.projectControlLead || "",
-        reportTime: metrics.reportTime || "",
-        executedWorksValue: String(metrics.executedWorksValue || ""),
-        pqi: String(metrics.pqi || ""),
-        hsepi: String(metrics.hsepi || ""),
-        safeManHours: String(metrics.safeManHours || ""),
-        averageManpower: String(metrics.averageManpower || ""),
-      });
-    }
-    setIsDialogOpen(true);
-  };
-  
-  // Load data when dataDate changes in form
-  const handleDateChange = (date: string) => {
-    setFormData({ ...formData, dataDate: date });
-    // Trigger refetch for the selected date to load existing data
-    setSelectedDate(new Date(date));
-  };
-  
-  // Update form data when selectedDate changes
-  useEffect(() => {
-    if (selectedDate && metrics) {
-      // If dailyMetrics exists, use it; otherwise use latest data (for new dates)
-      setFormData({
-        dataDate: selectedDate.toISOString().split("T")[0],
-        contractNo: metrics.contractNo,
-        startDate: metrics.startDate instanceof Date ? metrics.startDate.toISOString().split("T")[0] : "",
-        originalFinish: metrics.originalFinish instanceof Date ? metrics.originalFinish.toISOString().split("T")[0] : "",
-        forecastedFinish: metrics.forecastedFinish instanceof Date ? metrics.forecastedFinish.toISOString().split("T")[0] : (metrics.forecastedFinish && !isNaN(new Date(metrics.forecastedFinish).getTime()) ? new Date(metrics.forecastedFinish).toISOString().split("T")[0] : ""),
-        plannedProgress: String(metrics.plannedProgress || ""),
-        actualProgress: String(metrics.actualProgress || ""),
-        contractor: metrics.contractor,
-        pmcm: metrics.pmcm,
-        projectDescription: metrics.projectDescription || "",
-        projectControlLead: metrics.projectControlLead || "",
-        reportTime: metrics.reportTime || "",
-        executedWorksValue: String(metrics.executedWorksValue || ""),
-        pqi: String(metrics.pqi || ""),
-        hsepi: String(metrics.hsepi || ""),
-        safeManHours: String(metrics.safeManHours || ""),
-        averageManpower: String(metrics.averageManpower || ""),
-      });
-    }
-  }, [selectedDate]);
+
 
   // Export dashboard to PDF using browser print
   const exportToPDF = () => {
@@ -338,7 +204,8 @@ export default function Home() {
                   <DialogHeader>
                     <DialogTitle>Initialize Dashboard Metrics</DialogTitle>
                   </DialogHeader>
-                  <form onSubmit={handleSubmit} className="space-y-4">
+                  <form onSubmit={(e) => { e.preventDefault(); handleSubmit(e); }}>
+                  <div className="space-y-4">
                     {/* Data Date Field */}
                     <div className="mb-4 p-4 bg-accent/50 rounded-lg border border-border">
                       <Label htmlFor="dataDate" className="text-base font-semibold">Data Date *</Label>
@@ -475,10 +342,17 @@ export default function Home() {
                       <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                         Cancel
                       </Button>
-                      <Button type="submit" disabled={updateMetrics.isPending}>
-                        {updateMetrics.isPending ? "Saving..." : "Save"}
+                      <Button 
+                        type="button"
+                        onClick={async () => {
+                          await handleSubmit();
+                        }}
+                        disabled={updateDailyMetrics.isPending || updateMetrics.isPending}
+                      >
+                        {(updateDailyMetrics.isPending || updateMetrics.isPending) ? "Saving..." : "Save"}
                       </Button>
                     </div>
+                  </div>
                   </form>
                 </DialogContent>
               </Dialog>
@@ -687,158 +561,21 @@ export default function Home() {
               </div>
               </div>
 
-              {/* Update Dialog (opened via sidebar or programmatically) */}
+              {/* Column 3: Update Dashboard Button (admin only) */}
               {user?.role === "admin" && (
-              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-                  <DialogHeader>
-                    <DialogTitle>Update Dashboard Metrics</DialogTitle>
-                  </DialogHeader>
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    {/* Data Date Field */}
-                    <div className="mb-4 p-4 bg-accent/50 rounded-lg border border-border">
-                      <Label htmlFor="dataDate" className="text-base font-semibold">Data Date *</Label>
-                      <Input
-                        id="dataDate"
-                        type="date"
-                        value={formData.dataDate || ''}
-                        onChange={(e) => handleDateChange(e.target.value)}
-                        max={new Date().toISOString().split('T')[0]}
-                        required
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">Select any date to view/edit its data. Latest update: {latestDataDate ? new Date(latestDataDate).toLocaleDateString() : 'N/A'}.</p>
-                    </div>
+                <div className="flex items-end h-full">
+                  <Button
+                    onClick={() => setLocation("/update-dashboard")}
+                    className="h-[34px] bg-blue-600 hover:bg-blue-700 text-white"
+                  >
+                    <Settings className="h-4 w-4 mr-2" />
+                    Update Dashboard
+                  </Button>
+                </div>
+              )}
 
-                    <div className="mb-4">
-                      <Label htmlFor="forecastedFinish">Forecasted Finish Date</Label>
-                      <Input
-                        id="forecastedFinish"
-                        type="date"
-                        value={formData.forecastedFinish}
-                        onChange={(e) => setFormData({ ...formData, forecastedFinish: e.target.value })}
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">Enter the expected project completion date. Delay will be calculated automatically.</p>
-                    </div>
+              {/* Update Dashboard Dialog removed - using separate UpdateDashboard page */}
 
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="plannedProgress">Planned Progress (%)</Label>
-                        <Input
-                          id="plannedProgress"
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          max="100"
-                          value={formData.plannedProgress}
-                          onChange={(e) => setFormData({ ...formData, plannedProgress: e.target.value })}
-                          required
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="actualProgress">Actual Progress (%)</Label>
-                        <Input
-                          id="actualProgress"
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          max="100"
-                          value={formData.actualProgress}
-                          onChange={(e) => setFormData({ ...formData, actualProgress: e.target.value })}
-                          required
-                        />
-                      </div>
-                    </div>
-
-
-
-                    {/* Financial & KPI Fields */}
-                    <div className="border-t border-border/50 pt-4 mt-4">
-                      <h3 className="text-sm font-semibold mb-3 text-muted-foreground">Financial & Performance Metrics</h3>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <Label htmlFor="executedWorksValue">Executed Work Value (SAR)</Label>
-                          <Input
-                            id="executedWorksValue"
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            value={formData.executedWorksValue}
-                            onChange={(e) => setFormData({ ...formData, executedWorksValue: e.target.value })}
-                            placeholder="e.g., 24244027"
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="pqi">PQI - Project Quality Index (%)</Label>
-                          <Input
-                            id="pqi"
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            max="100"
-                            value={formData.pqi}
-                            onChange={(e) => setFormData({ ...formData, pqi: e.target.value })}
-                            placeholder="e.g., 96.7"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* HSE Fields */}
-                    <div className="border-t border-border/50 pt-4 mt-4">
-                      <h3 className="text-sm font-semibold mb-3 text-muted-foreground">HSE Metrics</h3>
-                      <div className="grid grid-cols-3 gap-2">
-                        <div>
-                          <Label htmlFor="hsepi">HSEPI - HSE Performance Index (%)</Label>
-                          <Input
-                            id="hsepi"
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            max="100"
-                            value={formData.hsepi}
-                            onChange={(e) => setFormData({ ...formData, hsepi: e.target.value })}
-                            placeholder="e.g., 97.5"
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="safeManHours">Safe Man Hours (ITD)</Label>
-                          <Input
-                            id="safeManHours"
-                            type="number"
-                            step="1"
-                            min="0"
-                            value={formData.safeManHours}
-                            onChange={(e) => setFormData({ ...formData, safeManHours: e.target.value })}
-                            placeholder="e.g., 268880"
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="averageManpower">Average Manpower</Label>
-                          <Input
-                            id="averageManpower"
-                            type="number"
-                            step="1"
-                            min="0"
-                            value={formData.averageManpower}
-                            onChange={(e) => setFormData({ ...formData, averageManpower: e.target.value })}
-                            placeholder="e.g., 179"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex justify-end gap-2 pt-4">
-                      <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                        Cancel
-                      </Button>
-                      <Button type="submit" disabled={updateMetrics.isPending}>
-                        {updateMetrics.isPending ? "Saving..." : "Save"}
-                      </Button>
-                    </div>
-                  </form>
-                </DialogContent>
-              </Dialog>
-            )}
             </div>
           </div>
         </div>

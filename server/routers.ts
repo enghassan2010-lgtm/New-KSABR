@@ -155,6 +155,10 @@ export const appRouter = router({
       return await db.getLatestDailyMetrics();
     }),
     
+    getAllDaily: publicProcedure.query(async () => {
+      return await db.getAllDailyMetrics();
+    }),
+    
     // Get daily metrics by specific date - Fixed for Aug 3rd issue
     getDailyByDate: publicProcedure
       .input(z.object({ date: z.string() }))

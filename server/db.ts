@@ -157,6 +157,13 @@ export async function getLatestDailyMetrics() {
   return result.length > 0 ? result[0] : null;
 }
 
+export async function getAllDailyMetrics() {
+  const db = await getDb();
+  if (!db) return [];
+  const result = await db.select().from(dailyMetrics).orderBy(desc(dailyMetrics.dataDate));
+  return result;
+}
+
 export async function getDailyMetricsByDate(date: string) {
   const db = await getDb();
   if (!db) return null;
