@@ -268,12 +268,12 @@ export default function Home() {
     setSelectedDate(new Date(date));
   };
   
-  // Update form data when dailyMetrics changes (after date selection)
+  // Update form data when selectedDate changes
   useEffect(() => {
-    if (metrics) {
+    if (selectedDate && metrics) {
       // If dailyMetrics exists, use it; otherwise use latest data (for new dates)
       setFormData({
-        dataDate: selectedDate ? selectedDate.toISOString().split("T")[0] : "",
+        dataDate: selectedDate.toISOString().split("T")[0],
         contractNo: metrics.contractNo,
         startDate: metrics.startDate instanceof Date ? metrics.startDate.toISOString().split("T")[0] : "",
         originalFinish: metrics.originalFinish instanceof Date ? metrics.originalFinish.toISOString().split("T")[0] : "",
@@ -292,7 +292,7 @@ export default function Home() {
         averageManpower: String(metrics.averageManpower || ""),
       });
     }
-  }, [dailyMetrics, selectedDate, metrics]);
+  }, [selectedDate]);
 
   // Export dashboard to PDF using browser print
   const exportToPDF = () => {
