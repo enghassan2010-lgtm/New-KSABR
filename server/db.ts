@@ -183,8 +183,14 @@ export async function upsertDailyMetrics(data: InsertDailyMetrics) {
     // Update existing record - use the existing record's ID
     const dateValue = typeof data.dataDate === 'string' ? new Date(data.dataDate) : data.dataDate;
     const { id, createdAt, updatedAt, ...updateData } = data as any;
+    
+    // Remove undefined values to avoid database errors
+    const cleanData = Object.fromEntries(
+      Object.entries(updateData).filter(([_, v]) => v !== undefined)
+    );
+    
     await db.update(dailyMetrics)
-      .set({ ...updateData, dataDate: dateValue })
+      .set({ ...cleanData, dataDate: dateValue })
       .where(eq(dailyMetrics.id, existing.id));
     return { id: existing.id, isNew: false };
   } else {

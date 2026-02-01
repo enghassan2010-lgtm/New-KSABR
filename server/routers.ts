@@ -186,11 +186,11 @@ export const appRouter = router({
           forecastedFinish: input.forecastedFinish || undefined,
           plannedProgress: parseFloat(input.plannedProgress),
           actualProgress: parseFloat(input.actualProgress),
-          executedWorksValue: input.executedWorksValue || undefined,
+          executedWorksValue: input.executedWorksValue ? parseFloat(input.executedWorksValue) : undefined,
           pqi: input.pqi ? parseFloat(input.pqi) : undefined,
           hsepi: input.hsepi ? parseFloat(input.hsepi) : undefined,
-          safeManHours: input.safeManHours || undefined,
-          averageManpower: input.averageManpower || undefined,
+          safeManHours: input.safeManHours ? parseInt(input.safeManHours) : undefined,
+          averageManpower: input.averageManpower ? parseInt(input.averageManpower) : undefined,
         };
         const result = await db.upsertDailyMetrics(data as any);
         return { success: true, ...result };
