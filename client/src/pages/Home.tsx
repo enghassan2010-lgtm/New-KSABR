@@ -225,11 +225,12 @@ export default function Home() {
         });
       }
       
-      toast.success("Dashboard metrics updated successfully");
+      toast.success("تم الحفظ بنجاح");
       setIsDialogOpen(false);
       refetch();
     } catch (error) {
-      toast.error("Failed to update dashboard metrics");
+      console.error('Update error:', error);
+      toast.error("فشل في حفظ البيانات");
     } finally {
       NProgress.done();
     }
@@ -266,6 +267,31 @@ export default function Home() {
     // Trigger refetch for the selected date to load existing data
     setSelectedDate(new Date(date));
   };
+  
+  // Update form data when dailyMetrics changes (after date selection)
+  useEffect(() => {
+    if (dailyMetrics && metrics) {
+      setFormData({
+        dataDate: selectedDate ? selectedDate.toISOString().split("T")[0] : "",
+        contractNo: metrics.contractNo,
+        startDate: metrics.startDate instanceof Date ? metrics.startDate.toISOString().split("T")[0] : "",
+        originalFinish: metrics.originalFinish instanceof Date ? metrics.originalFinish.toISOString().split("T")[0] : "",
+        forecastedFinish: metrics.forecastedFinish instanceof Date ? metrics.forecastedFinish.toISOString().split("T")[0] : (metrics.forecastedFinish && !isNaN(new Date(metrics.forecastedFinish).getTime()) ? new Date(metrics.forecastedFinish).toISOString().split("T")[0] : ""),
+        plannedProgress: String(metrics.plannedProgress),
+        actualProgress: String(metrics.actualProgress),
+        contractor: metrics.contractor,
+        pmcm: metrics.pmcm,
+        projectDescription: metrics.projectDescription || "",
+        projectControlLead: metrics.projectControlLead || "",
+        reportTime: metrics.reportTime || "",
+        executedWorksValue: String(metrics.executedWorksValue || ""),
+        pqi: String(metrics.pqi || ""),
+        hsepi: String(metrics.hsepi || ""),
+        safeManHours: String(metrics.safeManHours || ""),
+        averageManpower: String(metrics.averageManpower || ""),
+      });
+    }
+  }, [dailyMetrics]);
 
   // Export dashboard to PDF using browser print
   const exportToPDF = () => {
