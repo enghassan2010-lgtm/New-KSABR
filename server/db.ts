@@ -184,7 +184,7 @@ export async function upsertDailyMetrics(data: InsertDailyMetrics) {
     const dateValue = typeof data.dataDate === 'string' ? new Date(data.dataDate) : data.dataDate;
     const { id, createdAt, updatedAt, ...updateData } = data as any;
     await db.update(dailyMetrics)
-      .set({ ...updateData, dataDate: dateValue, updatedAt: new Date() })
+      .set({ ...updateData, dataDate: dateValue })
       .where(eq(dailyMetrics.id, existing.id));
     return { id: existing.id, isNew: false };
   } else {
