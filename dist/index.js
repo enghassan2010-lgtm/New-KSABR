@@ -1662,14 +1662,14 @@ var appRouter = router({
         reason: z2.string().optional()
       })
     ).mutation(async ({ input }) => {
-      const result = await createRegistrationRequest(input);
+      await createRegistrationRequest(input);
       try {
         const { notifyNewRegistrationRequest: notifyNewRegistrationRequest2 } = await Promise.resolve().then(() => (init_telegram(), telegram_exports));
         await notifyNewRegistrationRequest2(input);
       } catch (error) {
         console.error("Failed to send Telegram notification:", error);
       }
-      return { success: true, id: Number(result[0].insertId) };
+      return { success: true };
     }),
     // Admin endpoints
     getAll: adminProcedure2.query(async () => {

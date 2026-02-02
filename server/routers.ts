@@ -526,7 +526,7 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
-        const result = await db.createRegistrationRequest(input);
+        await db.createRegistrationRequest(input);
         
         // Send Telegram notification to admin
         try {
@@ -537,7 +537,7 @@ export const appRouter = router({
           // Don't fail the request if notification fails
         }
         
-        return { success: true, id: Number(result[0].insertId) };
+        return { success: true };
       }),
 
     // Admin endpoints
