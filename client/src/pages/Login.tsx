@@ -38,16 +38,19 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 relative">
       {/* IDS Consulting Logo - Top Left */}
-      <div className="absolute top-6 left-6 flex flex-col items-start space-y-1">
+      <div className="absolute top-6 left-6">
         <img 
           src="/logo-transparent.png" 
           alt="IDS Consulting Inc." 
-          className="h-12 w-auto"
+          className="h-20 w-auto"
         />
-        <p className="text-slate-300 text-xs font-medium">PMCM Group (3)</p>
       </div>
       
       <div className="w-full max-w-md px-4">
+        {/* PMCM Group Text - Centered above card */}
+        <div className="flex justify-center mb-6">
+          <p className="text-slate-300 text-sm font-medium">PMCM Group (3)</p>
+        </div>
         <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-sm">
           <CardHeader className="space-y-3">
             <div className="flex items-center gap-2">
