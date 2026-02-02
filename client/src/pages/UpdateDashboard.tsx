@@ -99,6 +99,46 @@ export default function UpdateDashboard() {
 
   const [, setLocation] = useLocation();
 
+  // Save single row
+  const handleSaveSingle = async (index: number) => {
+    console.log('handleSaveSingle called for index:', index);
+    try {
+      NProgress.start();
+
+      const metric = metrics[index];
+      console.log('Saving metric:', metric);
+
+      await updateDailyMetrics.mutateAsync({
+        dataDate: metric.dataDate,
+        forecastedFinish: metric.forecastedFinish,
+        plannedProgress: String(metric.plannedProgress),
+        actualProgress: String(metric.actualProgress),
+        executedWorksValue: String(metric.executedWorksValue),
+        pqi: String(metric.pqi),
+        hsepi: String(metric.hsepi),
+        safeManHours: String(metric.safeManHours),
+        averageManpower: String(metric.averageManpower),
+      });
+
+      toast.success("تم حفظ السجل بنجاح");
+
+      // Mark as saved (not new, not modified)
+      const updatedMetrics = [...metrics];
+      updatedMetrics[index] = {
+        ...updatedMetrics[index],
+        isNew: false,
+        isModified: false,
+      };
+      setMetrics(updatedMetrics);
+
+      NProgress.done();
+    } catch (error) {
+      console.error("Save error:", error);
+      toast.error("فشل في حفظ البيانات");
+      NProgress.done();
+    }
+  };
+
   const handleSaveAll = async () => {
     console.log('handleSaveAll called!');
     console.log('All metrics:', metrics);
@@ -318,12 +358,23 @@ export default function UpdateDashboard() {
                       />
                     </td>
                     <td className="border border-gray-300 px-2 py-1 text-center">
-                      <button
-                        onClick={() => handleDeleteRow(index)}
-                        className="px-2 py-1 bg-red-600 text-white rounded hover:bg-red-700 text-sm"
-                      >
-                        🗑️
-                      </button>
+                      <div className="flex gap-1 justify-center">
+                        <button
+                          onClick={() => handleSaveSingle(index)}
+                          disabled={updateDailyMetrics.isPending}
+                          className="px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm disabled:opacity-50"
+                          title="حفظ هذا السطر"
+                        >
+                          💾
+                        </button>
+                        <button
+                          onClick={() => handleDeleteRow(index)}
+                          className="px-2 py-1 bg-red-600 text-white rounded hover:bg-red-700 text-sm"
+                          title="حذف هذا السطر"
+                        >
+                          🗑️
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
