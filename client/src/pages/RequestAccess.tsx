@@ -22,8 +22,11 @@ export default function RequestAccess() {
 
   const submitRequest = trpc.registrationRequests.submit.useMutation({
     onSuccess: () => {
-      setSubmitted(true);
       toast.success("Request submitted successfully!");
+      // Use setTimeout to ensure state update happens after toast
+      setTimeout(() => {
+        setSubmitted(true);
+      }, 100);
     },
     onError: (error) => {
       toast.error(error.message || "Failed to submit request");
