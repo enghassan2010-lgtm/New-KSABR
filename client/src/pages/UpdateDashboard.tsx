@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { trpc } from "../lib/trpc";
 import { Button } from "../components/ui/button";
@@ -22,9 +22,14 @@ interface DailyMetric {
 }
 
 export default function UpdateDashboard() {
-  console.log('🔥🔥🔥 UpdateDashboard component loaded - VERSION 3.0 🔥🔥🔥');
+  console.log('🔥🔥🔥 UpdateDashboard component loaded - VERSION 4.0 with useRef 🔥🔥🔥');
   const [metrics, setMetrics] = useState<DailyMetric[]>([]);
   const [loading, setLoading] = useState(true);
+  
+  // Refs for buttons
+  const saveButtonRef = useRef<HTMLButtonElement>(null);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
   
   // Fetch all daily metrics
   const { data: dailyMetricsData } = trpc.dashboard.getAllDaily.useQuery();
@@ -92,6 +97,8 @@ export default function UpdateDashboard() {
   // Save all changes
   const updateDailyMetrics = trpc.dashboard.updateDaily.useMutation();
 
+  const [, setLocation] = useLocation();
+
   const handleSaveAll = async () => {
     console.log('handleSaveAll called!');
     console.log('All metrics:', metrics);
@@ -134,6 +141,46 @@ export default function UpdateDashboard() {
     }
   };
 
+  // Attach event listeners using useEffect
+  useEffect(() => {
+    const saveButton = saveButtonRef.current;
+    const addButton = addButtonRef.current;
+    const cancelButton = cancelButtonRef.current;
+
+    if (saveButton) {
+      const saveHandler = () => {
+        console.log('Save button clicked via addEventListener!');
+        handleSaveAll();
+      };
+      saveButton.addEventListener('click', saveHandler);
+      return () => saveButton.removeEventListener('click', saveHandler);
+    }
+  }, [metrics]); // Re-attach when metrics change
+
+  useEffect(() => {
+    const addButton = addButtonRef.current;
+    if (addButton) {
+      const addHandler = () => {
+        console.log('Add button clicked via addEventListener!');
+        handleAddRow();
+      };
+      addButton.addEventListener('click', addHandler);
+      return () => addButton.removeEventListener('click', addHandler);
+    }
+  }, [metrics]);
+
+  useEffect(() => {
+    const cancelButton = cancelButtonRef.current;
+    if (cancelButton) {
+      const cancelHandler = () => {
+        console.log('Cancel button clicked via addEventListener!');
+        setLocation("/");
+      };
+      cancelButton.addEventListener('click', cancelHandler);
+      return () => cancelButton.removeEventListener('click', cancelHandler);
+    }
+  }, []);
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -151,21 +198,21 @@ export default function UpdateDashboard() {
         <CardContent>
           <div className="mb-4 flex gap-2">
             <button
-              onClick={handleAddRow}
+              ref={addButtonRef}
               className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
             >
               + إضافة يوم جديد
             </button>
             <button
+              ref={saveButtonRef}
               type="button"
-              onClick={handleSaveAll}
               disabled={updateDailyMetrics.isPending}
               className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
             >
               {updateDailyMetrics.isPending ? "جاري الحفظ..." : "💾 حفظ كل التعديلات"}
             </button>
             <button
-              onClick={() => setLocation("/")}
+              ref={cancelButtonRef}
               className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700"
             >
               إلغاء
