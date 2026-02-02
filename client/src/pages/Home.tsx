@@ -561,20 +561,7 @@ export default function Home() {
               </div>
               </div>
 
-              {/* Column 3: Update Dashboard Button (admin only) */}
-              {user?.role === "admin" && (
-                <div className="flex items-end h-full">
-                  <Button
-                    onClick={() => setLocation("/update-dashboard")}
-                    className="h-[34px] bg-blue-600 hover:bg-blue-700 text-white"
-                  >
-                    <Settings className="h-4 w-4 mr-2" />
-                    Update Dashboard
-                  </Button>
-                </div>
-              )}
-
-              {/* Update Dashboard Dialog removed - using separate UpdateDashboard page */}
+              {/* Update Dashboard button removed - now available in Settings menu */}
 
             </div>
           </div>
