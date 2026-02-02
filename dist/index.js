@@ -114,29 +114,27 @@ var NOT_ADMIN_ERR_MSG = "You do not have required permission (10002)";
 
 // server/db.ts
 import { eq, desc, sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { drizzle } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
 
 // drizzle/schema.ts
-import { integer, varchar, pgTable, text, timestamp, decimal, date, boolean, pgEnum } from "drizzle-orm/pg-core";
-var roleEnum = pgEnum("role", ["admin", "viewer"]);
-var statusEnum = pgEnum("status", ["pending", "approved", "rejected", "suspended"]);
-var users = pgTable("users", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+import { int, varchar, mysqlTable, text, timestamp, decimal, date, boolean, mysqlEnum } from "drizzle-orm/mysql-core";
+var users = mysqlTable("users", {
+  id: int("id").primaryKey().autoincrement(),
   openId: varchar("openId", { length: 64 }).unique(),
   username: varchar("username", { length: 100 }).unique(),
   password: varchar("password", { length: 255 }),
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
-  role: roleEnum("role").default("viewer").notNull(),
-  status: statusEnum("status").default("approved").notNull(),
+  role: mysqlEnum("role", ["admin", "viewer"]).default("viewer").notNull(),
+  status: mysqlEnum("status", ["pending", "approved", "rejected", "suspended"]).default("approved").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull()
 });
-var dashboardMetrics = pgTable("dashboard_metrics", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+var dashboardMetrics = mysqlTable("dashboard_metrics", {
+  id: int("id").primaryKey().autoincrement(),
   // Static project information
   contractNo: varchar("contract_no", { length: 100 }).notNull(),
   startDate: date("start_date").notNull(),
@@ -150,8 +148,8 @@ var dashboardMetrics = pgTable("dashboard_metrics", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull()
 });
-var dailyMetrics = pgTable("daily_metrics", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+var dailyMetrics = mysqlTable("daily_metrics", {
+  id: int("id").primaryKey().autoincrement(),
   dataDate: date("data_date").notNull().unique(),
   // Unique date for each record
   forecastedFinish: date("forecasted_finish"),
@@ -169,68 +167,63 @@ var dailyMetrics = pgTable("daily_metrics", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull()
 });
-var reportTypeEnum = pgEnum("report_type", ["daily", "bidaily", "weekly", "monthly"]);
-var reports = pgTable("reports", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  reportType: reportTypeEnum("report_type").notNull(),
+var reports = mysqlTable("reports", {
+  id: int("id").primaryKey().autoincrement(),
+  reportType: mysqlEnum("report_type", ["daily", "bidaily", "weekly", "monthly"]).notNull(),
   reportDate: date("report_date").notNull(),
-  dayNumber: integer("day_number"),
+  dayNumber: int("day_number"),
   preparedBy: varchar("prepared_by", { length: 255 }),
   pdfUrl: text("pdf_url"),
   pdfKey: text("pdf_key"),
   notes: text("notes"),
-  uploadedBy: integer("uploaded_by").notNull(),
+  uploadedBy: int("uploaded_by").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull()
 });
-var meetingTypeEnum = pgEnum("meeting_type", [
-  "hse",
-  "quality",
-  "traffic",
-  "interface",
-  "engineering",
-  "material_procurement",
-  "construction",
-  "progress",
-  "progress_recovery"
-]);
-var meetingStatusEnum = pgEnum("meeting_status", ["scheduled", "completed", "cancelled"]);
-var meetings = pgTable("meetings", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  meetingType: meetingTypeEnum("meeting_type").notNull(),
-  meetingNumber: integer("meeting_number"),
+var meetings = mysqlTable("meetings", {
+  id: int("id").primaryKey().autoincrement(),
+  meetingType: mysqlEnum("meeting_type", [
+    "hse",
+    "quality",
+    "traffic",
+    "interface",
+    "engineering",
+    "material_procurement",
+    "construction",
+    "progress",
+    "progress_recovery"
+  ]).notNull(),
+  meetingNumber: int("meeting_number"),
   meetingDate: date("meeting_date").notNull(),
   meetingOwner: varchar("meeting_owner", { length: 255 }),
   minutesPdfUrl: text("minutes_pdf_url"),
   minutesPdfKey: text("minutes_pdf_key"),
   notes: text("notes"),
-  status: meetingStatusEnum("status").default("scheduled").notNull(),
-  uploadedBy: integer("uploaded_by").notNull(),
+  status: mysqlEnum("status", ["scheduled", "completed", "cancelled"]).default("scheduled").notNull(),
+  uploadedBy: int("uploaded_by").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull()
 });
-var priorityEnum = pgEnum("priority", ["low", "medium", "high"]);
-var issueStatusEnum = pgEnum("issue_status", ["open", "in_progress", "on_hold", "closed"]);
-var issues = pgTable("issues", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+var issues = mysqlTable("issues", {
+  id: int("id").primaryKey().autoincrement(),
   issueId: varchar("issue_id", { length: 50 }).notNull().unique(),
   description: text("description").notNull(),
   owner: varchar("owner", { length: 255 }),
   dueDate: date("due_date"),
-  priority: priorityEnum("priority").default("medium").notNull(),
-  status: issueStatusEnum("status").default("open").notNull(),
+  priority: mysqlEnum("priority", ["low", "medium", "high"]).default("medium").notNull(),
+  status: mysqlEnum("issue_status", ["open", "in_progress", "on_hold", "closed"]).default("open").notNull(),
   attachmentUrl: text("attachment_url"),
   attachmentKey: text("attachment_key"),
-  relatedWeeklyReportProgress: integer("related_weekly_report_progress"),
+  relatedWeeklyReportProgress: int("related_weekly_report_progress"),
   relatedMonthlyReportSummary: text("related_monthly_report_summary"),
-  daysOverdue: integer("days_overdue").default(0),
+  daysOverdue: int("days_overdue").default(0),
   isOverdue: boolean("is_overdue").default(false),
-  createdBy: integer("created_by").notNull(),
+  createdBy: int("created_by").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull()
 });
-var progressMilestones = pgTable("progress_milestones", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+var progressMilestones = mysqlTable("progress_milestones", {
+  id: int("id").primaryKey().autoincrement(),
   areaRampStage: varchar("area_ramp_stage", { length: 255 }).notNull(),
   plannedPercent: decimal("planned_percent", { precision: 5, scale: 2 }).notNull(),
   actualPercent: decimal("actual_percent", { precision: 5, scale: 2 }).notNull(),
@@ -239,21 +232,19 @@ var progressMilestones = pgTable("progress_milestones", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull()
 });
-var trackerTypeEnum = pgEnum("tracker_type", [
-  "budget",
-  "permits",
-  "traffic_diversion",
-  "clashes_interface",
-  "engineering",
-  "procurement"
-]);
-var trackerStatusEnum = pgEnum("tracker_status", ["todo", "in_progress", "done"]);
-var projectTrackers = pgTable("project_trackers", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  trackerType: trackerTypeEnum("tracker_type").notNull(),
+var projectTrackers = mysqlTable("project_trackers", {
+  id: int("id").primaryKey().autoincrement(),
+  trackerType: mysqlEnum("tracker_type", [
+    "budget",
+    "permits",
+    "traffic_diversion",
+    "clashes_interface",
+    "engineering",
+    "procurement"
+  ]).notNull(),
   name: varchar("name", { length: 255 }).notNull(),
   assignee: varchar("assignee", { length: 255 }),
-  status: trackerStatusEnum("status").default("todo").notNull(),
+  status: mysqlEnum("tracker_status", ["todo", "in_progress", "done"]).default("todo").notNull(),
   notes: text("notes"),
   attachmentUrl: text("attachment_url"),
   attachmentKey: text("attachment_key"),
@@ -261,25 +252,24 @@ var projectTrackers = pgTable("project_trackers", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull()
 });
-var reportCalendar = pgTable("report_calendar", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+var reportCalendar = mysqlTable("report_calendar", {
+  id: int("id").primaryKey().autoincrement(),
   calendarDate: date("calendar_date").notNull().unique(),
   hasReport: boolean("has_report").default(false).notNull(),
-  reportId: integer("report_id"),
+  reportId: int("report_id"),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull()
 });
-var requestStatusEnum = pgEnum("request_status", ["pending", "approved", "rejected"]);
-var userRegistrationRequests = pgTable("user_registration_requests", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+var userRegistrationRequests = mysqlTable("user_registration_requests", {
+  id: int("id").primaryKey().autoincrement(),
   fullName: varchar("full_name", { length: 255 }).notNull(),
   email: varchar("email", { length: 320 }).notNull(),
   organization: varchar("organization", { length: 255 }),
   position: varchar("position", { length: 255 }),
   reason: text("reason"),
-  status: requestStatusEnum("status").default("pending").notNull(),
-  reviewedBy: integer("reviewed_by"),
+  status: mysqlEnum("request_status", ["pending", "approved", "rejected"]).default("pending").notNull(),
+  reviewedBy: int("reviewed_by"),
   reviewedAt: timestamp("reviewed_at"),
   rejectionReason: text("rejection_reason"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -303,13 +293,8 @@ var _db = null;
 async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
-      const client = postgres(process.env.DATABASE_URL, {
-        ssl: "require",
-        max: 10,
-        idle_timeout: 20,
-        connect_timeout: 10
-      });
-      _db = drizzle(client);
+      const connection = await mysql.createConnection(process.env.DATABASE_URL);
+      _db = drizzle(connection);
       console.log("[Database] Connected successfully");
     } catch (error) {
       console.error("[Database] Failed to connect:", error);
