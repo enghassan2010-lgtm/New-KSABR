@@ -403,8 +403,8 @@ export default function Home() {
                 </div>
                 <h1 className="text-xl font-bold text-white">Executive Dashboard</h1>
               </div>
-              {/* Subtitle aligned with DATA DATE row */}
-              <p className="text-muted-foreground text-sm">
+              {/* Subtitle aligned with DATA DATE row - hidden on mobile */}
+              <p className="text-muted-foreground text-sm hidden md:block">
                 High-level KPIs (Contract • Schedule • Progress) — based on latest Data Date.
               </p>
             </div>
