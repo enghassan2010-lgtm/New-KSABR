@@ -33,6 +33,35 @@ async function startServer() {
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  // Health check endpoint for debugging
+  app.get("/api/health", async (req, res) => {
+    try {
+      const { db } = await import("../db");
+      // Try to query the database
+      const result = await db.execute("SELECT 1 as health");
+      res.json({
+        status: "ok",
+        database: "connected",
+        result: result,
+        env: {
+          DATABASE_URL: process.env.DATABASE_URL ? "set" : "not set",
+          NODE_ENV: process.env.NODE_ENV,
+        }
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        status: "error",
+        database: "disconnected",
+        error: error.message,
+        stack: error.stack,
+        env: {
+          DATABASE_URL: process.env.DATABASE_URL ? "set" : "not set",
+          NODE_ENV: process.env.NODE_ENV,
+        }
+      });
+    }
+  });
+  
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
   // tRPC API
