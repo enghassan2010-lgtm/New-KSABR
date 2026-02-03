@@ -28,11 +28,15 @@ import { ENV } from "./_core/env";
 let _db: ReturnType<typeof drizzle> | null = null;
 
 export async function getDb() {
-  if (!_db && process.env.DATABASE_URL) {
+  if (!_db) {
     try {
-      const connection = await mysql.createConnection(process.env.DATABASE_URL);
+      // Use DATABASE_URL if available, otherwise use default Hostinger MySQL config
+      const connectionString = process.env.DATABASE_URL || 
+        "mysql://u211145084_ksabr_user:Xaccah%407488@127.0.0.1:3306/u211145084_ksabr_project";
+      
+      const connection = await mysql.createConnection(connectionString);
       _db = drizzle(connection);
-      console.log("[Database] Connected successfully");
+      console.log("[Database] Connected successfully to", connectionString.replace(/:[^:@]+@/, ':****@'));
     } catch (error) {
       console.error("[Database] Failed to connect:", error);
       _db = null;
