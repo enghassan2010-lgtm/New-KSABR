@@ -34,6 +34,9 @@ export async function getDb() {
       const connectionString = process.env.DATABASE_URL || 
         "mysql://u211145084_ksabr_user:Xaccah%407488@127.0.0.1:3306/u211145084_ksabr_project";
       
+      console.log('[Database] DATABASE_URL from env:', process.env.DATABASE_URL ? 'SET' : 'NOT SET');
+      console.log('[Database] Using connection string:', connectionString.replace(/:[^:@]+@/, ':****@'));
+      
       const connection = await mysql.createConnection(connectionString);
       _db = drizzle(connection);
       console.log("[Database] Connected successfully to", connectionString.replace(/:[^:@]+@/, ':****@'));
