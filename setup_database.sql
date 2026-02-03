@@ -161,7 +161,7 @@ CREATE TABLE `users` (
 
 -- Insert admin user (password: Xaccah@123)
 INSERT INTO `users` (`username`, `password`, `email`, `name`, `role`, `status`, `loginMethod`) 
-VALUES ('admin', '$2b$10$1KslqQP/k9N.FfpV8oGuwO3tB8MGqaVO0s3/HW1TyCVmJ1ZJUqEnu', 'eng.hassan2010@hotmail.com', 'Hassan', 'admin', 'approved', 'credentials');
+VALUES ('hassan', '$2b$10$u5j33zRBmQ0cL.04tlWPmu/QJOs6Z5gYPnFcnpYXtzRf8ipJpBSxy', 'eng.hassan2010@hotmail.com', 'Hassan', 'admin', 'approved', 'credentials');
 
 -- Insert dashboard metrics
 INSERT INTO `dashboard_metrics` (`contract_no`, `start_date`, `original_finish`, `contract_value`, `contractor`, `pmcm`, `pm`, `project_control_lead`)
