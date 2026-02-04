@@ -7,11 +7,11 @@ The platform now uses **Hostinger MySQL** instead of PostgreSQL.
 ### Environment Variables Required in Hostinger:
 
 ```
-DATABASE_URL=mysql://u211145084_ksabr_user:Xaccah@7488@localhost:3306/u211145084_ksabr_project
+DATABASE_URL=mysql://u211145084_hassan:Monmon@7488@127.0.0.1:3306/u211145084_hassan
 NODE_ENV=production
 PORT=3000
 APP_URL=https://ksabr-ids.com
-JWT_SECRET=your-jwt-secret-here
+JWT_SECRET=ksabr-secret-key-2025
 TELEGRAM_BOT_TOKEN=your-telegram-bot-token
 TELEGRAM_CHAT_ID=your-telegram-chat-id
 ```
@@ -37,8 +37,8 @@ TELEGRAM_CHAT_ID=your-telegram-chat-id
 
 ### Login Credentials:
 
-- **Username:** admin
-- **Password:** Xaccah@123
+- **Username:** hassan
+- **Password:** hassan123
 - **Email:** eng.hassan2010@hotmail.com
 
 ### Notes:
