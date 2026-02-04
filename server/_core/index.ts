@@ -86,8 +86,10 @@ async function startServer() {
     console.log(`Port ${preferredPort} is busy, using port ${port} instead`);
   }
 
-  server.listen(port, () => {
-    console.log(`Server running on http://localhost:${port}/`);
+  server.listen(port, "0.0.0.0", () => {
+    console.log(`🚀 Server running on port ${port}`);
+    console.log(`🌐 Environment: ${process.env.NODE_ENV}`);
+    console.log(`📊 Database: ${process.env.DATABASE_URL ? 'configured' : 'NOT configured'}`);
   });
 }
 
