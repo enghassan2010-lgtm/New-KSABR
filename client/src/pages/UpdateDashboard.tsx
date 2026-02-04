@@ -89,10 +89,43 @@ export default function UpdateDashboard() {
     setMetrics(updatedMetrics);
   };
 
+  // Delete mutation
+  const deleteDailyMetrics = trpc.dashboard.deleteDaily.useMutation();
+
   // Delete row
-  const handleDeleteRow = (index: number) => {
-    const updatedMetrics = metrics.filter((_, i) => i !== index);
-    setMetrics(updatedMetrics);
+  const handleDeleteRow = async (index: number) => {
+    try {
+      const metric = metrics[index];
+      
+      // If it's a new row (not saved yet), just remove from state
+      if (!metric.id) {
+        const updatedMetrics = metrics.filter((_, i) => i !== index);
+        setMetrics(updatedMetrics);
+        toast.success("Row removed");
+        return;
+      }
+      
+      // Confirm deletion
+      if (!confirm(`Are you sure you want to delete the record for ${metric.dataDate}?`)) {
+        return;
+      }
+      
+      NProgress.start();
+      
+      // Delete from database
+      await deleteDailyMetrics.mutateAsync(metric.id);
+      
+      // Remove from state
+      const updatedMetrics = metrics.filter((_, i) => i !== index);
+      setMetrics(updatedMetrics);
+      
+      toast.success("Record deleted successfully!");
+      NProgress.done();
+    } catch (error) {
+      console.error("Delete error:", error);
+      toast.error("Failed to delete record");
+      NProgress.done();
+    }
   };
 
   // Save all changes
@@ -102,16 +135,14 @@ export default function UpdateDashboard() {
 
   // Save single row
   const handleSaveSingle = async (index: number) => {
-    console.log('handleSaveSingle called for index:', index);
     try {
       NProgress.start();
 
       const metric = metrics[index];
-      console.log('Saving metric:', metric);
 
-      await updateDailyMetrics.mutateAsync({
-        dataDate: metric.dataDate,
-        forecastedFinish: metric.forecastedFinish,
+      const payload = {
+        dataDate: typeof metric.dataDate === 'string' ? metric.dataDate : new Date(metric.dataDate).toISOString().split('T')[0],
+        forecastedFinish: typeof metric.forecastedFinish === 'string' ? metric.forecastedFinish : new Date(metric.forecastedFinish).toISOString().split('T')[0],
         plannedProgress: String(metric.plannedProgress),
         actualProgress: String(metric.actualProgress),
         executedWorksValue: String(metric.executedWorksValue),
@@ -119,7 +150,10 @@ export default function UpdateDashboard() {
         hsepi: String(metric.hsepi),
         safeManHours: String(metric.safeManHours),
         averageManpower: String(metric.averageManpower),
-      });
+      };
+
+      // Use tRPC mutation
+      await updateDailyMetrics.mutateAsync(payload);
 
       toast.success("Record saved successfully");
 
@@ -133,11 +167,36 @@ export default function UpdateDashboard() {
       setMetrics(updatedMetrics);
 
       NProgress.done();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Save error:", error);
-      toast.error("Failed to save data");
+      toast.error(`Failed to save: ${error?.message || 'Unknown error'}`);
       NProgress.done();
     }
+  };
+
+  const handleAddNew = () => {
+    console.log('handleAddNew called!');
+    const newMetric = {
+      dataDate: new Date().toISOString().split('T')[0],
+      forecastedFinish: '2027-04-25',
+      plannedProgress: '0',
+      actualProgress: '0',
+      executedWorksValue: '0',
+      pqi: '0',
+      hsepi: '0',
+      safeManHours: '0',
+      averageManpower: '0',
+      isNew: true,
+      isModified: false,
+    };
+    setMetrics([newMetric, ...metrics]);
+    toast.success('New row added');
+  };
+
+  const handleCancel = () => {
+    console.log('handleCancel called!');
+    refetch();
+    toast.info('Changes cancelled');
   };
 
   const handleSaveAll = async () => {
@@ -240,6 +299,7 @@ export default function UpdateDashboard() {
               <div className="flex gap-2">
                 <button
                   ref={addButtonRef}
+                  onClick={handleAddNew}
                   className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
                 >
                   <Plus className="h-4 w-4" />
@@ -248,6 +308,7 @@ export default function UpdateDashboard() {
                 <button
                   ref={saveButtonRef}
                   type="button"
+                  onClick={handleSaveAll}
                   disabled={updateDailyMetrics.isPending}
                   className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
                 >
@@ -256,6 +317,7 @@ export default function UpdateDashboard() {
                 </button>
                 <button
                   ref={cancelButtonRef}
+                  onClick={handleCancel}
                   className="flex items-center gap-2 px-4 py-2 bg-slate-700 text-white rounded-lg hover:bg-slate-600 transition-colors font-medium"
                 >
                   <X className="h-4 w-4" />
@@ -269,16 +331,16 @@ export default function UpdateDashboard() {
               <table className="w-full border-collapse">
                 <thead>
                   <tr className="bg-slate-800/80 border-b border-slate-700">
-                    <th className="px-3 py-3 text-left text-sm font-semibold text-slate-200 border-r border-slate-700">Data Date</th>
-                    <th className="px-3 py-3 text-left text-sm font-semibold text-slate-200 border-r border-slate-700">Forecasted Finish</th>
-                    <th className="px-3 py-3 text-left text-sm font-semibold text-slate-200 border-r border-slate-700">Planned Progress (%)</th>
-                    <th className="px-3 py-3 text-left text-sm font-semibold text-slate-200 border-r border-slate-700">Actual Progress (%)</th>
-                    <th className="px-3 py-3 text-left text-sm font-semibold text-slate-200 border-r border-slate-700">Executed Works Value</th>
-                    <th className="px-3 py-3 text-left text-sm font-semibold text-slate-200 border-r border-slate-700">PQI</th>
-                    <th className="px-3 py-3 text-left text-sm font-semibold text-slate-200 border-r border-slate-700">HSEPI</th>
-                    <th className="px-3 py-3 text-left text-sm font-semibold text-slate-200 border-r border-slate-700">Safe Man Hours</th>
-                    <th className="px-3 py-3 text-left text-sm font-semibold text-slate-200 border-r border-slate-700">Average Manpower</th>
-                    <th className="px-3 py-3 text-center text-sm font-semibold text-slate-200">Actions</th>
+                    <th className="px-2 py-2 text-left text-xs font-semibold text-slate-200 border-r border-slate-700">Data Date</th>
+                    <th className="px-2 py-2 text-left text-xs font-semibold text-slate-200 border-r border-slate-700">Forecasted Finish</th>
+                    <th className="px-2 py-2 text-left text-xs font-semibold text-slate-200 border-r border-slate-700">Planned Progress (%)</th>
+                    <th className="px-2 py-2 text-left text-xs font-semibold text-slate-200 border-r border-slate-700">Actual Progress (%)</th>
+                    <th className="px-2 py-2 text-left text-xs font-semibold text-slate-200 border-r border-slate-700">Executed Works Value</th>
+                    <th className="px-2 py-2 text-left text-xs font-semibold text-slate-200 border-r border-slate-700">PQI</th>
+                    <th className="px-2 py-2 text-left text-xs font-semibold text-slate-200 border-r border-slate-700">HSEPI</th>
+                    <th className="px-2 py-2 text-left text-xs font-semibold text-slate-200 border-r border-slate-700">Safe Man Hours</th>
+                    <th className="px-2 py-2 text-left text-xs font-semibold text-slate-200 border-r border-slate-700">Average Manpower</th>
+                    <th className="px-2 py-2 text-center text-xs font-semibold text-slate-200">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -293,83 +355,83 @@ export default function UpdateDashboard() {
                           : "hover:bg-slate-800/30"
                       }`}
                     >
-                      <td className="px-3 py-2 border-r border-slate-700/50">
+                      <td className="px-2 py-1.5 border-r border-slate-700/50">
                         <input
                           type="date"
                           value={metric.dataDate}
                           onChange={(e) => handleCellChange(index, "dataDate", e.target.value)}
-                          className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full px-2 py-1.5 text-sm bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                       </td>
-                      <td className="px-3 py-2 border-r border-slate-700/50">
+                      <td className="px-2 py-1.5 border-r border-slate-700/50">
                         <input
                           type="date"
                           value={metric.forecastedFinish}
                           onChange={(e) => handleCellChange(index, "forecastedFinish", e.target.value)}
-                          className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full px-2 py-1.5 text-sm bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                       </td>
-                      <td className="px-3 py-2 border-r border-slate-700/50">
+                      <td className="px-2 py-1.5 border-r border-slate-700/50">
                         <input
                           type="number"
                           step="0.01"
                           value={metric.plannedProgress}
                           onChange={(e) => handleCellChange(index, "plannedProgress", parseFloat(e.target.value) || 0)}
-                          className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full px-2 py-1.5 text-sm bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                       </td>
-                      <td className="px-3 py-2 border-r border-slate-700/50">
+                      <td className="px-2 py-1.5 border-r border-slate-700/50">
                         <input
                           type="number"
                           step="0.01"
                           value={metric.actualProgress}
                           onChange={(e) => handleCellChange(index, "actualProgress", parseFloat(e.target.value) || 0)}
-                          className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full px-2 py-1.5 text-sm bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                       </td>
-                      <td className="px-3 py-2 border-r border-slate-700/50">
+                      <td className="px-2 py-1.5 border-r border-slate-700/50">
                         <input
                           type="number"
                           value={metric.executedWorksValue}
                           onChange={(e) => handleCellChange(index, "executedWorksValue", parseFloat(e.target.value) || 0)}
-                          className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full px-2 py-1.5 text-sm bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                       </td>
-                      <td className="px-3 py-2 border-r border-slate-700/50">
+                      <td className="px-2 py-1.5 border-r border-slate-700/50">
                         <input
                           type="number"
                           step="0.1"
                           value={metric.pqi}
                           onChange={(e) => handleCellChange(index, "pqi", parseFloat(e.target.value) || 0)}
-                          className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full px-2 py-1.5 text-sm bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                       </td>
-                      <td className="px-3 py-2 border-r border-slate-700/50">
+                      <td className="px-2 py-1.5 border-r border-slate-700/50">
                         <input
                           type="number"
                           step="0.1"
                           value={metric.hsepi}
                           onChange={(e) => handleCellChange(index, "hsepi", parseFloat(e.target.value) || 0)}
-                          className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full px-2 py-1.5 text-sm bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                       </td>
-                      <td className="px-3 py-2 border-r border-slate-700/50">
+                      <td className="px-2 py-1.5 border-r border-slate-700/50">
                         <input
                           type="number"
                           value={metric.safeManHours}
                           onChange={(e) => handleCellChange(index, "safeManHours", parseInt(e.target.value) || 0)}
-                          className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full px-2 py-1.5 text-sm bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                       </td>
-                      <td className="px-3 py-2 border-r border-slate-700/50">
+                      <td className="px-2 py-1.5 border-r border-slate-700/50">
                         <input
                           type="number"
                           value={metric.averageManpower}
                           onChange={(e) => handleCellChange(index, "averageManpower", parseInt(e.target.value) || 0)}
-                          className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full px-2 py-1.5 text-sm bg-slate-800/50 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                       </td>
-                      <td className="px-3 py-2">
+                      <td className="px-2 py-1.5">
                         <div className="flex gap-2 justify-center">
                           <button
                             onClick={() => handleSaveSingle(index)}

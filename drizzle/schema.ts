@@ -1,4 +1,4 @@
-import { int, varchar, mysqlTable, text, timestamp, decimal, date, boolean, mysqlEnum } from "drizzle-orm/mysql-core";
+import { int, bigint, varchar, mysqlTable, text, timestamp, decimal, date, boolean, mysqlEnum } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -52,11 +52,11 @@ export const dailyMetrics = mysqlTable("daily_metrics", {
   forecastedFinish: date("forecasted_finish"),
   plannedProgress: decimal("planned_progress", { precision: 7, scale: 4 }).notNull(), // percentage with 4 decimals
   actualProgress: decimal("actual_progress", { precision: 7, scale: 4 }).notNull(), // percentage with 4 decimals
-  executedWorksValue: varchar("executed_works_value", { length: 50 }),
+  executedWorksValue: bigint("executed_works_value", { mode: "number" }),
   pqi: decimal("pqi", { precision: 5, scale: 2 }), // Project Quality Index
   hsepi: decimal("hsepi", { precision: 5, scale: 2 }), // HSE Performance Index
-  safeManHours: varchar("safe_man_hours", { length: 50 }),
-  averageManpower: varchar("average_manpower", { length: 50 }),
+  safeManHours: bigint("safe_man_hours", { mode: "number" }),
+  averageManpower: int("average_manpower"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

@@ -1,3 +1,61 @@
+# Dependencies
 node_modules/
+.pnpm-store/
+
+# Environment variables
 .env
-.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Build outputs
+dist/
+build/
+.vite/
+.turbo/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor directories and files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Temporary files
+*.tmp
+.cache/
+temp/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Testing
+coverage/
+.nyc_output/
+
+# Production
+.vercel/
+.netlify/
+
+# Fix summary files (development only)
+FIXES_SUMMARY.md
+FINAL_FIX_SUMMARY.md
+COMPLETE_FIX_SUMMARY.md
+ALL_FIXES_COMPLETE.md
+FINAL_COMPLETE_FIX.md

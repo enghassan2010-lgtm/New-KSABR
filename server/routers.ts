@@ -185,9 +185,10 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
+        console.log("[updateDaily] Mutation called with input:", input);
         const data = {
-          dataDate: input.dataDate,
-          forecastedFinish: input.forecastedFinish || undefined,
+          dataDate: new Date(input.dataDate),
+          forecastedFinish: input.forecastedFinish ? new Date(input.forecastedFinish) : undefined,
           plannedProgress: parseFloat(input.plannedProgress),
           actualProgress: parseFloat(input.actualProgress),
           executedWorksValue: input.executedWorksValue ? parseFloat(input.executedWorksValue) : undefined,
@@ -198,6 +199,14 @@ export const appRouter = router({
         };
         const result = await db.upsertDailyMetrics(data as any);
         return { success: true, ...result };
+      }),
+    
+    deleteDaily: adminProcedure
+      .input(z.number())
+      .mutation(async ({ input }) => {
+        console.log("[deleteDaily] Deleting daily metric with id:", input);
+        await db.deleteDailyMetrics(input);
+        return { success: true };
       }),
   }),
 

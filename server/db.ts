@@ -163,50 +163,109 @@ export async function getAllDailyMetrics() {
   const db = await getDb();
   if (!db) return [];
   const result = await db.select().from(dailyMetrics).orderBy(desc(dailyMetrics.dataDate));
-  return result;
+  // Format dates as strings for frontend
+  return result.map(metric => ({
+    ...metric,
+    dataDate: metric.dataDate instanceof Date 
+      ? metric.dataDate.toISOString().split('T')[0] 
+      : metric.dataDate,
+    forecastedFinish: metric.forecastedFinish instanceof Date 
+      ? metric.forecastedFinish.toISOString().split('T')[0] 
+      : metric.forecastedFinish,
+  }));
 }
 
 export async function getDailyMetricsByDate(date: string) {
+  console.log('[getDailyMetricsByDate] Called with date:', date);
   const db = await getDb();
-  if (!db) return null;
-  // Convert input date string to Date object and format for PostgreSQL
-  const targetDate = new Date(date);
-  targetDate.setUTCHours(0, 0, 0, 0);
-  const dateStr = targetDate.toISOString().split('T')[0]; // YYYY-MM-DD format
+  if (!db) {
+    console.log('[getDailyMetricsByDate] Database not available');
+    return null;
+  }
   
-  // Use SQL comparison with date string
+  // Convert input to YYYY-MM-DD string format for comparison
+  const dateStr = typeof date === 'string' ? date : date.toISOString().split('T')[0];
+  console.log('[getDailyMetricsByDate] Searching for date string:', dateStr);
+  
+  // Use string comparison to match database format
   const result = await db.select().from(dailyMetrics)
-    .where(sql`DATE(${dailyMetrics.dataDate}) = ${dateStr}`)
+    .where(eq(dailyMetrics.dataDate, dateStr))
     .limit(1);
+  console.log('[getDailyMetricsByDate] Result:', result.length > 0 ? 'Found' : 'Not found');
   return result.length > 0 ? result[0] : null;
 }
 
 export async function upsertDailyMetrics(data: InsertDailyMetrics) {
+  console.log('[upsertDailyMetrics] Called with data:', data);
+  try {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
   // Check if record exists for this date
-  const existing = await getDailyMetricsByDate(typeof data.dataDate === 'string' ? data.dataDate : data.dataDate.toISOString().split('T')[0]);
+  const dateStr = typeof data.dataDate === 'string' ? data.dataDate : data.dataDate.toISOString().split('T')[0];
+  console.log('[upsertDailyMetrics] Checking for existing record with date:', dateStr);
+  const existing = await getDailyMetricsByDate(dateStr);
   
   if (existing) {
+    console.log('[upsertDailyMetrics] Existing record found, updating...');
     // Update existing record - use the existing record's ID
-    const dateValue = typeof data.dataDate === 'string' ? new Date(data.dataDate) : data.dataDate;
-    const { id, createdAt, updatedAt, ...updateData } = data as any;
+    // IMPORTANT: Do NOT include dataDate in update as it's UNIQUE and used for WHERE clause
+    const { id, createdAt, updatedAt, dataDate, ...updateData } = data as any;
     
-    // Remove undefined values to avoid database errors
-    const cleanData = Object.fromEntries(
-      Object.entries(updateData).filter(([_, v]) => v !== undefined)
-    );
+    // Convert Date objects to strings and remove undefined values
+    const cleanData: any = {};
+    for (const [key, value] of Object.entries(updateData)) {
+      if (value !== undefined) {
+        // Convert Date objects to YYYY-MM-DD strings
+        if (value instanceof Date) {
+          cleanData[key] = value.toISOString().split('T')[0];
+        } else {
+          cleanData[key] = value;
+        }
+      }
+    }
+    console.log('[upsertDailyMetrics] Clean data to update:', cleanData);
     
     await db.update(dailyMetrics)
-      .set({ ...cleanData, dataDate: dateValue })
+      .set(cleanData)
       .where(eq(dailyMetrics.id, existing.id));
+    console.log('[upsertDailyMetrics] Update successful!');
     return { id: existing.id, isNew: false };
   } else {
     // Insert new record
-    const result = await db.insert(dailyMetrics).values(data).returning({ id: dailyMetrics.id });
-    return { id: result[0].id, isNew: true };
+    // Note: MySQL doesn't support .returning(), so we insert and then query for the new record
+    // Convert Date objects to strings to avoid timezone issues
+    const insertData = {
+      ...data,
+      dataDate: data.dataDate instanceof Date ? data.dataDate.toISOString().split('T')[0] : data.dataDate,
+      forecastedFinish: data.forecastedFinish instanceof Date ? data.forecastedFinish.toISOString().split('T')[0] : data.forecastedFinish,
+    } as any;
+    console.log('[upsertDailyMetrics] Inserting data:', insertData);
+    await db.insert(dailyMetrics).values(insertData);
+    
+    // Get the newly inserted record by dataDate (which is unique)
+    const dateStr = typeof data.dataDate === 'string' ? data.dataDate : data.dataDate.toISOString().split('T')[0];
+    const newRecord = await getDailyMetricsByDate(dateStr);
+    
+    if (!newRecord) {
+      throw new Error('Failed to retrieve newly inserted record');
+    }
+    
+    console.log('[upsertDailyMetrics] Insert successful! New record ID:', newRecord.id);
+    return { id: newRecord.id, isNew: true };
   }
+  } catch (error) {
+    console.error('[upsertDailyMetrics] ERROR:', error);
+    throw error;
+  }
+}
+
+export async function deleteDailyMetrics(id: number) {
+  console.log('[deleteDailyMetrics] Deleting daily metric with id:', id);
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(dailyMetrics).where(eq(dailyMetrics.id, id));
+  console.log('[deleteDailyMetrics] Delete successful!');
 }
 
 export async function getLatestDataDate(): Promise<string | null> {

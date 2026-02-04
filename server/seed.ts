@@ -2,19 +2,27 @@ import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
 import bcrypt from "bcryptjs";
 import { users, dashboardMetrics, dailyMetrics } from "../drizzle/schema";
+import dotenv from "dotenv";
+
+// Load environment variables
+dotenv.config();
 
 async function seed() {
-  const connection = await mysql.createConnection(process.env.DATABASE_URL!);
+  // Parse DATABASE_URL for mysql2
+  const dbUrl = process.env.DATABASE_URL!;
+  const connection = await mysql.createConnection({
+    uri: dbUrl
+  });
   const db = drizzle(connection);
 
   console.log("🌱 Seeding database...");
 
   // Add admin user
-  const hashedPassword = await bcrypt.hash("Xaccah@123", 10);
+  const hashedPassword = await bcrypt.hash("hassan123", 10);
   
   try {
     await db.insert(users).values({
-      username: "admin",
+      username: "hassan",
       password: hashedPassword,
       email: "eng.hassan2010@hotmail.com",
       name: "Hassan",

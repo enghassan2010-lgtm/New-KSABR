@@ -64,6 +64,9 @@ async function startServer() {
   
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
+  
+  // REST API for daily metrics
+  
   // tRPC API
   app.use(
     "/api/trpc",
